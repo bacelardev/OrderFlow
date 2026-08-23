@@ -1,0 +1,48 @@
+### Listar padrões usados
+GET http://localhost:8080/api/patterns
+
+### Criar pedido PIX
+POST http://localhost:8080/api/orders
+Content-Type: application/json
+
+{
+  "customerName": "Guilherme Bacelar",
+  "paymentMethod": "PIX",
+  "items": [
+    {
+      "productName": "Teclado mecânico",
+      "quantity": 1,
+      "unitPrice": 249.90
+    },
+    {
+      "productName": "Mouse",
+      "quantity": 2,
+      "unitPrice": 89.90
+    }
+  ]
+}
+
+### Criar pedido no cartão
+POST http://localhost:8080/api/orders
+Content-Type: application/json
+
+{
+  "customerName": "Cliente Teste",
+  "paymentMethod": "CREDIT_CARD",
+  "items": [
+    {
+      "productName": "Monitor",
+      "quantity": 1,
+      "unitPrice": 899.90
+    }
+  ]
+}
+
+### Listar pedidos
+GET http://localhost:8080/api/orders
+
+### Buscar pedido por ID
+GET http://localhost:8080/api/orders/1
+
+### Cancelar pedido
+PATCH http://localhost:8080/api/orders/1/cancel

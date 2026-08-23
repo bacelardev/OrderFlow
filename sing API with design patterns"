@@ -1,0 +1,1771 @@
+[1mdiff --git "a/-files | Select-String \".env\"" "b/-files | Select-String \".env\""[m
+[1mnew file mode 100644[m
+[1mindex 0000000..df0b711[m
+[1m--- /dev/null[m
+[1m+++ "b/-files | Select-String \".env\""[m	
+[36m@@ -0,0 +1,250 @@[m
+[32m+[m[32m[1mdiff --git a/README.md b/README.md[m[m
+[32m+[m[32m[1mindex 74762ba..7652218 100644[m[m
+[32m+[m[32m[1m--- a/README.md[m[m
+[32m+[m[32m[1m+++ b/README.md[m[m
+[32m+[m[32m[36m@@ -1 +1,243 @@[m[m
+[32m+[m[32m[31m-# OrderFlow[m[m
+[32m+[m[32m\ No newline at end of file[m[m
+[32m+[m[32m[32m+[m[32mgit status# OrderFlow API[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32mAPI REST desenvolvida em **Java + Spring Boot** para demonstrar, na prática, a aplicação de **Design Patterns** em um fluxo de processamento de pedidos.[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32mO projeto foi criado como entrega de um desafio de padrões de projeto e procura mostrar não apenas a estrutura dos padrões, mas **onde eles resolvem problemas reais de organização, desacoplamento e extensibilidade**.[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32m## Funcionalidades[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32m- Criar pedidos com um ou mais itens;[m[m
+[32m+[m[32m[32m+[m[32m- Calcular automaticamente o valor total;[m[m
+[32m+[m[32m[32m+[m[32m- Validar o pedido por uma cadeia de regras;[m[m
+[32m+[m[32m[32m+[m[32m- Processar pagamentos simulados via PIX, cartão de crédito ou boleto;[m[m
+[32m+[m[32m[32m+[m[32m- Listar pedidos;[m[m
+[32m+[m[32m[32m+[m[32m- Buscar pedido por ID;[m[m
+[32m+[m[32m[32m+[m[32m- Cancelar pedidos;[m[m
+[32m+[m[32m[32m+[m[32m- Tratamento global de erros e validação de entrada;[m[m
+[32m+[m[32m[32m+[m[32m- Endpoint explicativo dos padrões utilizados;[m[m
+[32m+[m[32m[32m+[m[32m- Banco H2 em memória para execução rápida.[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32m## Design Patterns aplicados[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32m### 1. Strategy[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32mO padrão **Strategy** foi aplicado no processamento de pagamentos.[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32mCada forma de pagamento possui uma classe independente que implementa `PaymentStrategy`:[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32m```text[m[m
+[32m+[m[32m[32m+[m[32mPaymentStrategy[m[m
+[32m+[m[32m[32m+[m[32m├── PixPaymentStrategy[m[m
+[32m+[m[32m[32m+[m[32m├── CreditCardPaymentStrategy[m[m
+[32m+[m[32m[32m+[m[32m└── BoletoPaymentStrategy[m[m
+[32m+[m[32m[32m+[m[32m```[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32mO `OrderService` não precisa conhecer `if/else` para cada meio de pagamento. O `PaymentStrategyResolver` seleciona a estratégia adequada em tempo de execução.[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32mIsso facilita adicionar novas formas de pagamento sem alterar a regra principal do pedido.[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32m### 2. Chain of Responsibility[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32mO padrão **Chain of Responsibility** organiza as validações do pedido:[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32m```text[m[m
+[32m+[m[32m[32m+[m[32mCustomerValidationHandler[m[m
+[32m+[m[32m[32m+[m[32m          ↓[m[m
+[32m+[m[32m[32m+[m[32mItemsValidationHandler[m[m
+[32m+[m[32m[32m+[m[32m          ↓[m[m
+[32m+[m[32m[32m+[m[32mStockValidationHandler[m[m
+[32m+[m[32m[32m+[m[32m```[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32mCada handler possui apenas uma responsabilidade. Uma nova validação pode ser adicionada à cadeia sem concentrar todas as regras dentro do `OrderService`.[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32m### 3. Singleton[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32mOs principais componentes da aplicação são gerenciados pelo Spring Container. Por padrão, beans como `@Service`, `@Component`, `@RestController` e os beans registrados via `@Bean` possuem escopo **singleton** dentro do `ApplicationContext`.[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32mNeste projeto isso se aplica, por exemplo, ao `OrderService`, ao `PaymentStrategyResolver` e às implementações de `PaymentStrategy`.[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32m## Arquitetura[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32m```text[m[m
+[32m+[m[32m[32m+[m[32mHTTP Request[m[m
+[32m+[m[32m[32m+[m[32m    │[m[m
+[32m+[m[32m[32m+[m[32m    ▼[m[m
+[32m+[m[32m[32m+[m[32mOrderController[m[m
+[32m+[m[32m[32m+[m[32m    │[m[m
+[32m+[m[32m[32m+[m[32m    ▼[m[m
+[32m+[m[32m[32m+[m[32mOrderService[m[m
+[32m+[m[32m[32m+[m[32m    │[m[m
+[32m+[m[32m[32m+[m[32m    ├────► Chain of Responsibility[m[m
+[32m+[m[32m[32m+[m[32m    │       ├─ Cliente[m[m
+[32m+[m[32m[32m+[m[32m    │       ├─ Itens[m[m
+[32m+[m[32m[32m+[m[32m    │       └─ Estoque[m[m
+[32m+[m[32m[32m+[m[32m    │[m[m
+[32m+[m[32m[32m+[m[32m    ├────► PaymentStrategyResolver[m[m
+[32m+[m[32m[32m+[m[32m    │                │[m[m
+[32m+[m[32m[32m+[m[32m    │                ▼[m[m
+[32m+[m[32m[32m+[m[32m    │          PaymentStrategy[m[m
+[32m+[m[32m[32m+[m[32m    │          ├─ PIX[m[m
+[32m+[m[32m[32m+[m[32m    │          ├─ Cartão[m[m
+[32m+[m[32m[32m+[m[32m    │          └─ Boleto[m[m
+[32m+[m[32m[32m+[m[32m    │[m[m
+[32m+[m[32m[32m+[m[32m    ▼[m[m
+[32m+[m[32m[32m+[m[32mOrderRepository[m[m
+[32m+[m[32m[32m+[m[32m    │[m[m
+[32m+[m[32m[32m+[m[32m    ▼[m[m
+[32m+[m[32m[32m+[m[32mH2 Database[m[m
+[32m+[m[32m[32m+[m[32m```[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32m## Tecnologias[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32m- Java 21[m[m
+[32m+[m[32m[32m+[m[32m- Spring Boot 4.1.0[m[m
+[32m+[m[32m[32m+[m[32m- Spring Web[m[m
+[32m+[m[32m[32m+[m[32m- Spring Data JPA[m[m
+[32m+[m[32m[32m+[m[32m- Bean Validation[m[m
+[32m+[m[32m[32m+[m[32m- H2 Database[m[m
+[32m+[m[32m[32m+[m[32m- Gradle[m[m
+[32m+[m[32m[32m+[m[32m- JUnit 5[m[m
+[32m+[m[32m[32m+[m[32m- Docker[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32m## Estrutura principal[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32m```text[m[m
+[32m+[m[32m[32m+[m[32msrc/main/java/com/bacelar/orderflow[m[m
+[32m+[m[32m[32m+[m[32m├── config[m[m
+[32m+[m[32m[32m+[m[32m├── controller[m[m
+[32m+[m[32m[32m+[m[32m├── domain[m[m
+[32m+[m[32m[32m+[m[32m├── dto[m[m
+[32m+[m[32m[32m+[m[32m├── exception[m[m
+[32m+[m[32m[32m+[m[32m├── mapper[m[m
+[32m+[m[32m[32m+[m[32m├── payment[m[m
+[32m+[m[32m[32m+[m[32m├── repository[m[m
+[32m+[m[32m[32m+[m[32m├── service[m[m
+[32m+[m[32m[32m+[m[32m└── validation[m[m
+[32m+[m[32m[32m+[m[32m```[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32m## Executando o projeto[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32m### Pré-requisitos[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32m- Java 21[m[m
+[32m+[m[32m[32m+[m[32m- Gradle compatível com Spring Boot 4.1.0[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32mExecute:[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32m```bash[m[m
+[32m+[m[32m[32m+[m[32mgradle bootRun[m[m
+[32m+[m[32m[32m+[m[32m```[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32mA aplicação ficará disponível em:[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32m```text[m[m
+[32m+[m[32m[32m+[m[32mhttp://localhost:8080[m[m
+[32m+[m[32m[32m+[m[32m```[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32m### Executando com Docker[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32m```bash[m[m
+[32m+[m[32m[32m+[m[32mdocker build -t orderflow-api .[m[m
+[32m+[m[32m[32m+[m[32mdocker run --rm -p 8080:8080 orderflow-api[m[m
+[32m+[m[32m[32m+[m[32m```[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32m## Endpoints[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32m| Método | Endpoint | Descrição |[m[m
+[32m+[m[32m[32m+[m[32m|---|---|---|[m[m
+[32m+[m[32m[32m+[m[32m| `POST` | `/api/orders` | Cria e processa um pedido |[m[m
+[32m+[m[32m[32m+[m[32m| `GET` | `/api/orders` | Lista os pedidos |[m[m
+[32m+[m[32m[32m+[m[32m| `GET` | `/api/orders/{id}` | Busca um pedido |[m[m
+[32m+[m[32m[32m+[m[32m| `PATCH` | `/api/orders/{id}/cancel` | Cancela um pedido |[m[m
+[32m+[m[32m[32m+[m[32m| `GET` | `/api/patterns` | Mostra os padrões utilizados |[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32m## Exemplo de criação de pedido[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32m```json[m[m
+[32m+[m[32m[32m+[m[32m{[m[m
+[32m+[m[32m[32m+[m[32m  "customerName": "Guilherme Bacelar",[m[m
+[32m+[m[32m[32m+[m[32m  "paymentMethod": "PIX",[m[m
+[32m+[m[32m[32m+[m[32m  "items": [[m[m
+[32m+[m[32m[32m+[m[32m    {[m[m
+[32m+[m[32m[32m+[m[32m      "productName": "Teclado mecânico",[m[m
+[32m+[m[32m[32m+[m[32m      "quantity": 1,[m[m
+[32m+[m[32m[32m+[m[32m      "unitPrice": 249.90[m[m
+[32m+[m[32m[32m+[m[32m    },[m[m
+[32m+[m[32m[32m+[m[32m    {[m[m
+[32m+[m[32m[32m+[m[32m      "productName": "Mouse",[m[m
+[32m+[m[32m[32m+[m[32m      "quantity": 2,[m[m
+[32m+[m[32m[32m+[m[32m      "unitPrice": 89.90[m[m
+[32m+[m[32m[32m+[m[32m    }[m[m
+[32m+[m[32m[32m+[m[32m  ][m[m
+[32m+[m[32m[32m+[m[32m}[m[m
+[32m+[m[32m[32m+[m[32m```[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32mFormas de pagamento aceitas:[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32m```text[m[m
+[32m+[m[32m[32m+[m[32mPIX[m[m
+[32m+[m[32m[32m+[m[32mCREDIT_CARD[m[m
+[32m+[m[32m[32m+[m[32mBOLETO[m[m
+[32m+[m[32m[32m+[m[32m```[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32m## Exemplo de resposta[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32m```json[m[m
+[32m+[m[32m[32m+[m[32m{[m[m
+[32m+[m[32m[32m+[m[32m  "id": 1,[m[m
+[32m+[m[32m[32m+[m[32m  "customerName": "Guilherme Bacelar",[m[m
+[32m+[m[32m[32m+[m[32m  "paymentMethod": "PIX",[m[m
+[32m+[m[32m[32m+[m[32m  "status": "APPROVED",[m[m
+[32m+[m[32m[32m+[m[32m  "total": 429.70,[m[m
+[32m+[m[32m[32m+[m[32m  "paymentMessage": "Pagamento PIX aprovado. QR Code simulado gerado para o pedido.",[m[m
+[32m+[m[32m[32m+[m[32m  "createdAt": "2026-08-23T19:00:00",[m[m
+[32m+[m[32m[32m+[m[32m  "items": [[m[m
+[32m+[m[32m[32m+[m[32m    {[m[m
+[32m+[m[32m[32m+[m[32m      "id": 1,[m[m
+[32m+[m[32m[32m+[m[32m      "productName": "Teclado mecânico",[m[m
+[32m+[m[32m[32m+[m[32m      "quantity": 1,[m[m
+[32m+[m[32m[32m+[m[32m      "unitPrice": 249.90,[m[m
+[32m+[m[32m[32m+[m[32m      "subtotal": 249.90[m[m
+[32m+[m[32m[32m+[m[32m    }[m[m
+[32m+[m[32m[32m+[m[32m  ][m[m
+[32m+[m[32m[32m+[m[32m}[m[m
+[32m+[m[32m[32m+[m[32m```[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32m## H2 Console[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32mCom a aplicação em execução:[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32m```text[m[m
+[32m+[m[32m[32m+[m[32mhttp://localhost:8080/h2-console[m[m
+[32m+[m[32m[32m+[m[32m```[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32mConfiguração:[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32m```text[m[m
+[32m+[m[32m[32m+[m[32mJDBC URL: jdbc:h2:mem:orderflow[m[m
+[32m+[m[32m[32m+[m[32mUser: sa[m[m
+[32m+[m[32m[32m+[m[32mPassword: (vazio)[m[m
+[32m+[m[32m[32m+[m[32m```[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32m## Testes[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32m```bash[m[m
+[32m+[m[32m[32m+[m[32mgradle test[m[m
+[32m+[m[32m[32m+[m[32m```[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32mOs testes cobrem a escolha das estratégias de pagamento e o comportamento da cadeia de validações.[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32m## Como evoluir[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32mAlgumas extensões possíveis:[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32m- trocar H2 por PostgreSQL ou MySQL;[m[m
+[32m+[m[32m[32m+[m[32m- integrar um gateway de pagamento real;[m[m
+[32m+[m[32m[32m+[m[32m- adicionar autenticação com Spring Security/JWT;[m[m
+[32m+[m[32m[32m+[m[32m- implementar estoque persistido;[m[m
+[32m+[m[32m[32m+[m[32m- documentar a API com OpenAPI/Swagger;[m[m
+[32m+[m[32m[32m+[m[32m- adicionar novos padrões, como Factory Method, Observer ou Facade.[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32m## Objetivo acadêmico[m[m
+[32m+[m[32m[32m+[m[m
+[32m+[m[32m[32m+[m[32mEste projeto demonstra como Design Patterns podem ser aplicados em uma API Spring de forma prática, mantendo responsabilidades separadas e permitindo evolução do código com menor acoplamento.[m[m
+[1mdiff --git a/.gitignore b/.gitignore[m
+[1mnew file mode 100644[m
+[1mindex 0000000..3b2af45[m
+[1m--- /dev/null[m
+[1m+++ b/.gitignore[m
+[36m@@ -0,0 +1,8 @@[m
+[32m+[m[32m.gradle/[m
+[32m+[m[32mbuild/[m
+[32m+[m[32mout/[m
+[32m+[m[32m.idea/[m
+[32m+[m[32m*.iml[m
+[32m+[m[32m.vscode/[m
+[32m+[m[32m.DS_Store[m
+[32m+[m[32m*.log[m
+[1mdiff --git a/Dockerfile b/Dockerfile[m
+[1mnew file mode 100644[m
+[1mindex 0000000..ba2de34[m
+[1m--- /dev/null[m
+[1m+++ b/Dockerfile[m
+[36m@@ -0,0 +1,10 @@[m
+[32m+[m[32mFROM gradle:8.14.3-jdk21 AS build[m
+[32m+[m[32mWORKDIR /app[m
+[32m+[m[32mCOPY . .[m
+[32m+[m[32mRUN gradle clean bootJar --no-daemon[m
+[32m+[m
+[32m+[m[32mFROM eclipse-temurin:21-jre[m
+[32m+[m[32mWORKDIR /app[m
+[32m+[m[32mCOPY --from=build /app/build/libs/*.jar app.jar[m
+[32m+[m[32mEXPOSE 8080[m
+[32m+[m[32mENTRYPOINT ["java", "-jar", "app.jar"][m
+[1mdiff --git a/README.md b/README.md[m
+[1mindex 74762ba..7652218 100644[m
+[1m--- a/README.md[m
+[1m+++ b/README.md[m
+[36m@@ -1 +1,243 @@[m
+[31m-# OrderFlow[m
+\ No newline at end of file[m
+[32m+[m[32mgit status# OrderFlow API[m
+[32m+[m
+[32m+[m[32mAPI REST desenvolvida em **Java + Spring Boot** para demonstrar, na prática, a aplicação de **Design Patterns** em um fluxo de processamento de pedidos.[m
+[32m+[m
+[32m+[m[32mO projeto foi criado como entrega de um desafio de padrões de projeto e procura mostrar não apenas a estrutura dos padrões, mas **onde eles resolvem problemas reais de organização, desacoplamento e extensibilidade**.[m
+[32m+[m
+[32m+[m[32m## Funcionalidades[m
+[32m+[m
+[32m+[m[32m- Criar pedidos com um ou mais itens;[m
+[32m+[m[32m- Calcular automaticamente o valor total;[m
+[32m+[m[32m- Validar o pedido por uma cadeia de regras;[m
+[32m+[m[32m- Processar pagamentos simulados via PIX, cartão de crédito ou boleto;[m
+[32m+[m[32m- Listar pedidos;[m
+[32m+[m[32m- Buscar pedido por ID;[m
+[32m+[m[32m- Cancelar pedidos;[m
+[32m+[m[32m- Tratamento global de erros e validação de entrada;[m
+[32m+[m[32m- Endpoint explicativo dos padrões utilizados;[m
+[32m+[m[32m- Banco H2 em memória para execução rápida.[m
+[32m+[m
+[32m+[m[32m## Design Patterns aplicados[m
+[32m+[m
+[32m+[m[32m### 1. Strategy[m
+[32m+[m
+[32m+[m[32mO padrão **Strategy** foi aplicado no processamento de pagamentos.[m
+[32m+[m
+[32m+[m[32mCada forma de pagamento possui uma classe independente que implementa `PaymentStrategy`:[m
+[32m+[m
+[32m+[m[32m```text[m
+[32m+[m[32mPaymentStrategy[m
+[32m+[m[32m├── PixPaymentStrategy[m
+[32m+[m[32m├── CreditCardPaymentStrategy[m
+[32m+[m[32m└── BoletoPaymentStrategy[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mO `OrderService` não precisa conhecer `if/else` para cada meio de pagamento. O `PaymentStrategyResolver` seleciona a estratégia adequada em tempo de execução.[m
+[32m+[m
+[32m+[m[32mIsso facilita adicionar novas formas de pagamento sem alterar a regra principal do pedido.[m
+[32m+[m
+[32m+[m[32m### 2. Chain of Responsibility[m
+[32m+[m
+[32m+[m[32mO padrão **Chain of Responsibility** organiza as validações do pedido:[m
+[32m+[m
+[32m+[m[32m```text[m
+[32m+[m[32mCustomerValidationHandler[m
+[32m+[m[32m          ↓[m
+[32m+[m[32mItemsValidationHandler[m
+[32m+[m[32m          ↓[m
+[32m+[m[32mStockValidationHandler[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mCada handler possui apenas uma responsabilidade. Uma nova validação pode ser adicionada à cadeia sem concentrar todas as regras dentro do `OrderService`.[m
+[32m+[m
+[32m+[m[32m### 3. Singleton[m
+[32m+[m
+[32m+[m[32mOs principais componentes da aplicação são gerenciados pelo Spring Container. Por padrão, beans como `@Service`, `@Component`, `@RestController` e os beans registrados via `@Bean` possuem escopo **singleton** dentro do `ApplicationContext`.[m
+[32m+[m
+[32m+[m[32mNeste projeto isso se aplica, por exemplo, ao `OrderService`, ao `PaymentStrategyResolver` e às implementações de `PaymentStrategy`.[m
+[32m+[m
+[32m+[m[32m## Arquitetura[m
+[32m+[m
+[32m+[m[32m```text[m
+[32m+[m[32mHTTP Request[m
+[32m+[m[32m    │[m
+[32m+[m[32m    ▼[m
+[32m+[m[32mOrderController[m
+[32m+[m[32m    │[m
+[32m+[m[32m    ▼[m
+[32m+[m[32mOrderService[m
+[32m+[m[32m    │[m
+[32m+[m[32m    ├────► Chain of Responsibility[m
+[32m+[m[32m    │       ├─ Cliente[m
+[32m+[m[32m    │       ├─ Itens[m
+[32m+[m[32m    │       └─ Estoque[m
+[32m+[m[32m    │[m
+[32m+[m[32m    ├────► PaymentStrategyResolver[m
+[32m+[m[32m    │                │[m
+[32m+[m[32m    │                ▼[m
+[32m+[m[32m    │          PaymentStrategy[m
+[32m+[m[32m    │          ├─ PIX[m
+[32m+[m[32m    │          ├─ Cartão[m
+[32m+[m[32m    │          └─ Boleto[m
+[32m+[m[32m    │[m
+[32m+[m[32m    ▼[m
+[32m+[m[32mOrderRepository[m
+[32m+[m[32m    │[m
+[32m+[m[32m    ▼[m
+[32m+[m[32mH2 Database[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32m## Tecnologias[m
+[32m+[m
+[32m+[m[32m- Java 21[m
+[32m+[m[32m- Spring Boot 4.1.0[m
+[32m+[m[32m- Spring Web[m
+[32m+[m[32m- Spring Data JPA[m
+[32m+[m[32m- Bean Validation[m
+[32m+[m[32m- H2 Database[m
+[32m+[m[32m- Gradle[m
+[32m+[m[32m- JUnit 5[m
+[32m+[m[32m- Docker[m
+[32m+[m
+[32m+[m[32m## Estrutura principal[m
+[32m+[m
+[32m+[m[32m```text[m
+[32m+[m[32msrc/main/java/com/bacelar/orderflow[m
+[32m+[m[32m├── config[m
+[32m+[m[32m├── controller[m
+[32m+[m[32m├── domain[m
+[32m+[m[32m├── dto[m
+[32m+[m[32m├── exception[m
+[32m+[m[32m├── mapper[m
+[32m+[m[32m├── payment[m
+[32m+[m[32m├── repository[m
+[32m+[m[32m├── service[m
+[32m+[m[32m└── validation[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32m## Executando o projeto[m
+[32m+[m
+[32m+[m[32m### Pré-requisitos[m
+[32m+[m
+[32m+[m[32m- Java 21[m
+[32m+[m[32m- Gradle compatível com Spring Boot 4.1.0[m
+[32m+[m
+[32m+[m[32mExecute:[m
+[32m+[m
+[32m+[m[32m```bash[m
+[32m+[m[32mgradle bootRun[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mA aplicação ficará disponível em:[m
+[32m+[m
+[32m+[m[32m```text[m
+[32m+[m[32mhttp://localhost:8080[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32m### Executando com Docker[m
+[32m+[m
+[32m+[m[32m```bash[m
+[32m+[m[32mdocker build -t orderflow-api .[m
+[32m+[m[32mdocker run --rm -p 8080:8080 orderflow-api[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32m## Endpoints[m
+[32m+[m
+[32m+[m[32m| Método | Endpoint | Descrição |[m
+[32m+[m[32m|---|---|---|[m
+[32m+[m[32m| `POST` | `/api/orders` | Cria e processa um pedido |[m
+[32m+[m[32m| `GET` | `/api/orders` | Lista os pedidos |[m
+[32m+[m[32m| `GET` | `/api/orders/{id}` | Busca um pedido |[m
+[32m+[m[32m| `PATCH` | `/api/orders/{id}/cancel` | Cancela um pedido |[m
+[32m+[m[32m| `GET` | `/api/patterns` | Mostra os padrões utilizados |[m
+[32m+[m
+[32m+[m[32m## Exemplo de criação de pedido[m
+[32m+[m
+[32m+[m[32m```json[m
+[32m+[m[32m{[m
+[32m+[m[32m  "customerName": "Guilherme Bacelar",[m
+[32m+[m[32m  "paymentMethod": "PIX",[m
+[32m+[m[32m  "items": [[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "productName": "Teclado mecânico",[m
+[32m+[m[32m      "quantity": 1,[m
+[32m+[m[32m      "unitPrice": 249.90[m
+[32m+[m[32m    },[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "productName": "Mouse",[m
+[32m+[m[32m      "quantity": 2,[m
+[32m+[m[32m      "unitPrice": 89.90[m
+[32m+[m[32m    }[m
+[32m+[m[32m  ][m
+[32m+[m[32m}[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mFormas de pagamento aceitas:[m
+[32m+[m
+[32m+[m[32m```text[m
+[32m+[m[32mPIX[m
+[32m+[m[32mCREDIT_CARD[m
+[32m+[m[32mBOLETO[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32m## Exemplo de resposta[m
+[32m+[m
+[32m+[m[32m```json[m
+[32m+[m[32m{[m
+[32m+[m[32m  "id": 1,[m
+[32m+[m[32m  "customerName": "Guilherme Bacelar",[m
+[32m+[m[32m  "paymentMethod": "PIX",[m
+[32m+[m[32m  "status": "APPROVED",[m
+[32m+[m[32m  "total": 429.70,[m
+[32m+[m[32m  "paymentMessage": "Pagamento PIX aprovado. QR Code simulado gerado para o pedido.",[m
+[32m+[m[32m  "createdAt": "2026-08-23T19:00:00",[m
+[32m+[m[32m  "items": [[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "id": 1,[m
+[32m+[m[32m      "productName": "Teclado mecânico",[m
+[32m+[m[32m      "quantity": 1,[m
+[32m+[m[32m      "unitPrice": 249.90,[m
+[32m+[m[32m      "subtotal": 249.90[m
+[32m+[m[32m    }[m
+[32m+[m[32m  ][m
+[32m+[m[32m}[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32m## H2 Console[m
+[32m+[m
+[32m+[m[32mCom a aplicação em execução:[m
+[32m+[m
+[32m+[m[32m```text[m
+[32m+[m[32mhttp://localhost:8080/h2-console[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mConfiguração:[m
+[32m+[m
+[32m+[m[32m```text[m
+[32m+[m[32mJDBC URL: jdbc:h2:mem:orderflow[m
+[32m+[m[32mUser: sa[m
+[32m+[m[32mPassword: (vazio)[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32m## Testes[m
+[32m+[m
+[32m+[m[32m```bash[m
+[32m+[m[32mgradle test[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mOs testes cobrem a escolha das estratégias de pagamento e o comportamento da cadeia de validações.[m
+[32m+[m
+[32m+[m[32m## Como evoluir[m
+[32m+[m
+[32m+[m[32mAlgumas extensões possíveis:[m
+[32m+[m
+[32m+[m[32m- trocar H2 por PostgreSQL ou MySQL;[m
+[32m+[m[32m- integrar um gateway de pagamento real;[m
+[32m+[m[32m- adicionar autenticação com Spring Security/JWT;[m
+[32m+[m[32m- implementar estoque persistido;[m
+[32m+[m[32m- documentar a API com OpenAPI/Swagger;[m
+[32m+[m[32m- adicionar novos padrões, como Factory Method, Observer ou Facade.[m
+[32m+[m
+[32m+[m[32m## Objetivo acadêmico[m
+[32m+[m
+[32m+[m[32mEste projeto demonstra como Design Patterns podem ser aplicados em uma API Spring de forma prática, mantendo responsabilidades separadas e permitindo evolução do código com menor acoplamento.[m
+[1mdiff --git a/build.gradle b/build.gradle[m
+[1mnew file mode 100644[m
+[1mindex 0000000..09e0ea5[m
+[1m--- /dev/null[m
+[1m+++ b/build.gradle[m
+[36m@@ -0,0 +1,34 @@[m
+[32m+[m[32mplugins {[m
+[32m+[m[32m    id 'java'[m
+[32m+[m[32m    id 'org.springframework.boot' version '4.1.0'[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mgroup = 'com.bacelar'[m
+[32m+[m[32mversion = '0.0.1-SNAPSHOT'[m
+[32m+[m
+[32m+[m[32mdescription = 'API REST para processamento de pedidos com Design Patterns'[m
+[32m+[m
+[32m+[m[32mjava {[m
+[32m+[m[32m    toolchain {[m
+[32m+[m[32m        languageVersion = JavaLanguageVersion.of(21)[m
+[32m+[m[32m    }[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mrepositories {[m
+[32m+[m[32m    mavenCentral()[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mdependencies {[m
+[32m+[m[32m    implementation 'org.springframework.boot:spring-boot-starter-web'[m
+[32m+[m[32m    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'[m
+[32m+[m[32m    implementation 'org.springframework.boot:spring-boot-starter-validation'[m
+[32m+[m
+[32m+[m[32m    runtimeOnly 'com.h2database:h2'[m
+[32m+[m
+[32m+[m[32m    testImplementation 'org.springframework.boot:spring-boot-starter-test'[m
+[32m+[m[32m    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mtasks.named('test') {[m
+[32m+[m[32m    useJUnitPlatform()[m
+[32m+[m[32m}[m
+[1mdiff --git a/requests.http b/requests.http[m
+[1mnew file mode 100644[m
+[1mindex 0000000..a305025[m
+[1m--- /dev/null[m
+[1m+++ b/requests.http[m
+[36m@@ -0,0 +1,48 @@[m
+[32m+[m[32m### Listar padrões usados[m
+[32m+[m[32mGET http://localhost:8080/api/patterns[m
+[32m+[m
+[32m+[m[32m### Criar pedido PIX[m
+[32m+[m[32mPOST http://localhost:8080/api/orders[m
+[32m+[m[32mContent-Type: application/json[m
+[32m+[m
+[32m+[m[32m{[m
+[32m+[m[32m  "customerName": "Guilherme Bacelar",[m
+[32m+[m[32m  "paymentMethod": "PIX",[m
+[32m+[m[32m  "items": [[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "productName": "Teclado mecânico",[m
+[32m+[m[32m      "quantity": 1,[m
+[32m+[m[32m      "unitPrice": 249.90[m
+[32m+[m[32m    },[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "productName": "Mouse",[m
+[32m+[m[32m      "quantity": 2,[m
+[32m+[m[32m      "unitPrice": 89.90[m
+[32m+[m[32m    }[m
+[32m+[m[32m  ][m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32m### Criar pedido no cartão[m
+[32m+[m[32mPOST http://localhost:8080/api/orders[m
+[32m+[m[32mContent-Type: application/json[m
+[32m+[m
+[32m+[m[32m{[m
+[32m+[m[32m  "customerName": "Cliente Teste",[m
+[32m+[m[32m  "paymentMethod": "CREDIT_CARD",[m
+[32m+[m[32m  "items": [[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "productName": "Monitor",[m
+[32m+[m[32m      "quantity": 1,[m
+[32m+[m[32m      "unitPrice": 899.90[m
+[32m+[m[32m    }[m
+[32m+[m[32m  ][m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32m### Listar pedidos[m
+[32m+[m[32mGET http://localhost:8080/api/orders[m
+[32m+[m
+[32m+[m[32m### Buscar pedido por ID[m
+[32m+[m[32mGET http://localhost:8080/api/orders/1[m
+[32m+[m
+[32m+[m[32m### Cancelar pedido[m
+[32m+[m[32mPATCH http://localhost:8080/api/orders/1/cancel[m
+[1mdiff --git a/settings.gradle b/settings.gradle[m
+[1mnew file mode 100644[m
+[1mindex 0000000..6a36d36[m
+[1m--- /dev/null[m
+[1m+++ b/settings.gradle[m
+[36m@@ -0,0 +1 @@[m
+[32m+[m[32mrootProject.name = 'orderflow-api'[m
+[1mdiff --git a/src/main/java/com/bacelar/orderflow/OrderflowApiApplication.java b/src/main/java/com/bacelar/orderflow/OrderflowApiApplication.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..428ce03[m
+[1m--- /dev/null[m
+[1m+++ b/src/main/java/com/bacelar/orderflow/OrderflowApiApplication.java[m
+[36m@@ -0,0 +1,12 @@[m
+[32m+[m[32mpackage com.bacelar.orderflow;[m
+[32m+[m
+[32m+[m[32mimport org.springframework.boot.SpringApplication;[m
+[32m+[m[32mimport org.springframework.boot.autoconfigure.SpringBootApplication;[m
+[32m+[m
+[32m+[m[32m@SpringBootApplication[m
+[32m+[m[32mpublic class OrderflowApiApplication {[m
+[32m+[m
+[32m+[m[32m    public static void main(String[] args) {[m
+[32m+[m[32m        SpringApplication.run(OrderflowApiApplication.class, args);[m
+[32m+[m[32m    }[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/main/java/com/bacelar/orderflow/config/ValidationChainConfig.java b/src/main/java/com/bacelar/orderflow/config/ValidationChainConfig.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..ecf9d3f[m
+[1m--- /dev/null[m
+[1m+++ b/src/main/java/com/bacelar/orderflow/config/ValidationChainConfig.java[m
+[36m@@ -0,0 +1,25 @@[m
+[32m+[m[32mpackage com.bacelar.orderflow.config;[m
+[32m+[m
+[32m+[m[32mimport com.bacelar.orderflow.validation.CustomerValidationHandler;[m
+[32m+[m[32mimport com.bacelar.orderflow.validation.ItemsValidationHandler;[m
+[32m+[m[32mimport com.bacelar.orderflow.validation.OrderValidationHandler;[m
+[32m+[m[32mimport com.bacelar.orderflow.validation.StockValidationHandler;[m
+[32m+[m[32mimport org.springframework.context.annotation.Bean;[m
+[32m+[m[32mimport org.springframework.context.annotation.Configuration;[m
+[32m+[m
+[32m+[m[32m@Configuration[m
+[32m+[m[32mpublic class ValidationChainConfig {[m
+[32m+[m
+[32m+[m[32m    @Bean("orderValidationChain")[m
+[32m+[m[32m    public OrderValidationHandler orderValidationChain() {[m
+[32m+[m[32m        var customerValidation = new CustomerValidationHandler();[m
+[32m+[m[32m        var itemsValidation = new ItemsValidationHandler();[m
+[32m+[m[32m        var stockValidation = new StockValidationHandler();[m
+[32m+[m
+[32m+[m[32m        customerValidation[m
+[32m+[m[32m                .linkWith(itemsValidation)[m
+[32m+[m[32m                .linkWith(stockValidation);[m
+[32m+[m
+[32m+[m[32m        return customerValidation;[m
+[32m+[m[32m    }[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/main/java/com/bacelar/orderflow/controller/OrderController.java b/src/main/java/com/bacelar/orderflow/controller/OrderController.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..385edcc[m
+[1m--- /dev/null[m
+[1m+++ b/src/main/java/com/bacelar/orderflow/controller/OrderController.java[m
+[36m@@ -0,0 +1,55 @@[m
+[32m+[m[32mpackage com.bacelar.orderflow.controller;[m
+[32m+[m
+[32m+[m[32mimport com.bacelar.orderflow.dto.CreateOrderRequest;[m
+[32m+[m[32mimport com.bacelar.orderflow.dto.OrderResponse;[m
+[32m+[m[32mimport com.bacelar.orderflow.service.OrderService;[m
+[32m+[m[32mimport jakarta.validation.Valid;[m
+[32m+[m[32mimport org.springframework.http.ResponseEntity;[m
+[32m+[m[32mimport org.springframework.web.bind.annotation.GetMapping;[m
+[32m+[m[32mimport org.springframework.web.bind.annotation.PatchMapping;[m
+[32m+[m[32mimport org.springframework.web.bind.annotation.PathVariable;[m
+[32m+[m[32mimport org.springframework.web.bind.annotation.PostMapping;[m
+[32m+[m[32mimport org.springframework.web.bind.annotation.RequestBody;[m
+[32m+[m[32mimport org.springframework.web.bind.annotation.RequestMapping;[m
+[32m+[m[32mimport org.springframework.web.bind.annotation.RestController;[m
+[32m+[m[32mimport org.springframework.web.servlet.support.ServletUriComponentsBuilder;[m
+[32m+[m
+[32m+[m[32mimport java.util.List;[m
+[32m+[m
+[32m+[m[32m@RestController[m
+[32m+[m[32m@RequestMapping("/api/orders")[m
+[32m+[m[32mpublic class OrderController {[m
+[32m+[m
+[32m+[m[32m    private final OrderService orderService;[m
+[32m+[m
+[32m+[m[32m    public OrderController(OrderService orderService) {[m
+[32m+[m[32m        this.orderService = orderService;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    @PostMapping[m
+[32m+[m[32m    public ResponseEntity<OrderResponse> create(@Valid @RequestBody CreateOrderRequest request) {[m
+[32m+[m[32m        OrderResponse response = orderService.create(request);[m
+[32m+[m
+[32m+[m[32m        var location = ServletUriComponentsBuilder.fromCurrentRequest()[m
+[32m+[m[32m                .path("/{id}")[m
+[32m+[m[32m                .buildAndExpand(response.id())[m
+[32m+[m[32m                .toUri();[m
+[32m+[m
+[32m+[m[32m        return ResponseEntity.created(location).body(response);[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    @GetMapping[m
+[32m+[m[32m    public List<OrderResponse> findAll() {[m
+[32m+[m[32m        return orderService.findAll();[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    @GetMapping("/{id}")[m
+[32m+[m[32m    public OrderResponse findById(@PathVariable Long id) {[m
+[32m+[m[32m        return orderService.findById(id);[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    @PatchMapping("/{id}/cancel")[m
+[32m+[m[32m    public OrderResponse cancel(@PathVariable Long id) {[m
+[32m+[m[32m        return orderService.cancel(id);[m
+[32m+[m[32m    }[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/main/java/com/bacelar/orderflow/controller/PatternsController.java b/src/main/java/com/bacelar/orderflow/controller/PatternsController.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..7495be1[m
+[1m--- /dev/null[m
+[1m+++ b/src/main/java/com/bacelar/orderflow/controller/PatternsController.java[m
+[36m@@ -0,0 +1,31 @@[m
+[32m+[m[32mpackage com.bacelar.orderflow.controller;[m
+[32m+[m
+[32m+[m[32mimport org.springframework.web.bind.annotation.GetMapping;[m
+[32m+[m[32mimport org.springframework.web.bind.annotation.RequestMapping;[m
+[32m+[m[32mimport org.springframework.web.bind.annotation.RestController;[m
+[32m+[m
+[32m+[m[32mimport java.util.List;[m
+[32m+[m[32mimport java.util.Map;[m
+[32m+[m
+[32m+[m[32m@RestController[m
+[32m+[m[32m@RequestMapping("/api/patterns")[m
+[32m+[m[32mpublic class PatternsController {[m
+[32m+[m
+[32m+[m[32m    @GetMapping[m
+[32m+[m[32m    public List<Map<String, String>> patterns() {[m
+[32m+[m[32m        return List.of([m
+[32m+[m[32m                Map.of([m
+[32m+[m[32m                        "pattern", "Strategy",[m
+[32m+[m[32m                        "usage", "Seleciona a regra de pagamento de acordo com PIX, cartão ou boleto."[m
+[32m+[m[32m                ),[m
+[32m+[m[32m                Map.of([m
+[32m+[m[32m                        "pattern", "Chain of Responsibility",[m
+[32m+[m[32m                        "usage", "Executa validações do pedido em sequência sem concentrar todas as regras no service."[m
+[32m+[m[32m                ),[m
+[32m+[m[32m                Map.of([m
+[32m+[m[32m                        "pattern", "Singleton",[m
+[32m+[m[32m                        "usage", "Os services, controllers e strategies são beans singleton por padrão no Spring Container."[m
+[32m+[m[32m                )[m
+[32m+[m[32m        );[m
+[32m+[m[32m    }[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/main/java/com/bacelar/orderflow/domain/Order.java b/src/main/java/com/bacelar/orderflow/domain/Order.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..055ee05[m
+[1m--- /dev/null[m
+[1m+++ b/src/main/java/com/bacelar/orderflow/domain/Order.java[m
+[36m@@ -0,0 +1,115 @@[m
+[32m+[m[32mpackage com.bacelar.orderflow.domain;[m
+[32m+[m
+[32m+[m[32mimport jakarta.persistence.CascadeType;[m
+[32m+[m[32mimport jakarta.persistence.Column;[m
+[32m+[m[32mimport jakarta.persistence.Entity;[m
+[32m+[m[32mimport jakarta.persistence.EnumType;[m
+[32m+[m[32mimport jakarta.persistence.Enumerated;[m
+[32m+[m[32mimport jakarta.persistence.FetchType;[m
+[32m+[m[32mimport jakarta.persistence.GeneratedValue;[m
+[32m+[m[32mimport jakarta.persistence.GenerationType;[m
+[32m+[m[32mimport jakarta.persistence.Id;[m
+[32m+[m[32mimport jakarta.persistence.OneToMany;[m
+[32m+[m[32mimport jakarta.persistence.Table;[m
+[32m+[m
+[32m+[m[32mimport java.math.BigDecimal;[m
+[32m+[m[32mimport java.time.LocalDateTime;[m
+[32m+[m[32mimport java.util.ArrayList;[m
+[32m+[m[32mimport java.util.Collections;[m
+[32m+[m[32mimport java.util.List;[m
+[32m+[m
+[32m+[m[32m@Entity[m
+[32m+[m[32m@Table(name = "orders")[m
+[32m+[m[32mpublic class Order {[m
+[32m+[m
+[32m+[m[32m    @Id[m
+[32m+[m[32m    @GeneratedValue(strategy = GenerationType.IDENTITY)[m
+[32m+[m[32m    private Long id;[m
+[32m+[m
+[32m+[m[32m    @Column(nullable = false, length = 120)[m
+[32m+[m[32m    private String customerName;[m
+[32m+[m
+[32m+[m[32m    @Enumerated(EnumType.STRING)[m
+[32m+[m[32m    @Column(nullable = false, length = 30)[m
+[32m+[m[32m    private PaymentMethod paymentMethod;[m
+[32m+[m
+[32m+[m[32m    @Enumerated(EnumType.STRING)[m
+[32m+[m[32m    @Column(nullable = false, length = 30)[m
+[32m+[m[32m    private OrderStatus status;[m
+[32m+[m
+[32m+[m[32m    @Column(nullable = false, precision = 12, scale = 2)[m
+[32m+[m[32m    private BigDecimal total;[m
+[32m+[m
+[32m+[m[32m    @Column(length = 255)[m
+[32m+[m[32m    private String paymentMessage;[m
+[32m+[m
+[32m+[m[32m    @Column(nullable = false)[m
+[32m+[m[32m    private LocalDateTime createdAt;[m
+[32m+[m
+[32m+[m[32m    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)[m
+[32m+[m[32m    private List<OrderItem> items = new ArrayList<>();[m
+[32m+[m
+[32m+[m[32m    protected Order() {[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    public Order(String customerName, PaymentMethod paymentMethod) {[m
+[32m+[m[32m        this.customerName = customerName;[m
+[32m+[m[32m        this.paymentMethod = paymentMethod;[m
+[32m+[m[32m        this.status = OrderStatus.PENDING;[m
+[32m+[m[32m        this.total = BigDecimal.ZERO;[m
+[32m+[m[32m        this.createdAt = LocalDateTime.now();[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    public void addItem(OrderItem item) {[m
+[32m+[m[32m        item.attachTo(this);[m
+[32m+[m[32m        this.items.add(item);[m
+[32m+[m[32m        recalculateTotal();[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    private void recalculateTotal() {[m
+[32m+[m[32m        this.total = items.stream()[m
+[32m+[m[32m                .map(OrderItem::subtotal)[m
+[32m+[m[32m                .reduce(BigDecimal.ZERO, BigDecimal::add);[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    public void approve(String paymentMessage) {[m
+[32m+[m[32m        this.status = OrderStatus.APPROVED;[m
+[32m+[m[32m        this.paymentMessage = paymentMessage;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    public void cancel() {[m
+[32m+[m[32m        this.status = OrderStatus.CANCELED;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    public Long getId() {[m
+[32m+[m[32m        return id;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    public String getCustomerName() {[m
+[32m+[m[32m        return customerName;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    public PaymentMethod getPaymentMethod() {[m
+[32m+[m[32m        return paymentMethod;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    public OrderStatus getStatus() {[m
+[32m+[m[32m        return status;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    public BigDecimal getTotal() {[m
+[32m+[m[32m        return total;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    public String getPaymentMessage() {[m
+[32m+[m[32m        return paymentMessage;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    public LocalDateTime getCreatedAt() {[m
+[32m+[m[32m        return createdAt;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    public List<OrderItem> getItems() {[m
+[32m+[m[32m        return Collections.unmodifiableList(items);[m
+[32m+[m[32m    }[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/main/java/com/bacelar/orderflow/domain/OrderItem.java b/src/main/java/com/bacelar/orderflow/domain/OrderItem.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..62b1f8f[m
+[1m--- /dev/null[m
+[1m+++ b/src/main/java/com/bacelar/orderflow/domain/OrderItem.java[m
+[36m@@ -0,0 +1,68 @@[m
+[32m+[m[32mpackage com.bacelar.orderflow.domain;[m
+[32m+[m
+[32m+[m[32mimport jakarta.persistence.Column;[m
+[32m+[m[32mimport jakarta.persistence.Entity;[m
+[32m+[m[32mimport jakarta.persistence.FetchType;[m
+[32m+[m[32mimport jakarta.persistence.GeneratedValue;[m
+[32m+[m[32mimport jakarta.persistence.GenerationType;[m
+[32m+[m[32mimport jakarta.persistence.Id;[m
+[32m+[m[32mimport jakarta.persistence.JoinColumn;[m
+[32m+[m[32mimport jakarta.persistence.ManyToOne;[m
+[32m+[m[32mimport jakarta.persistence.Table;[m
+[32m+[m
+[32m+[m[32mimport java.math.BigDecimal;[m
+[32m+[m
+[32m+[m[32m@Entity[m
+[32m+[m[32m@Table(name = "order_items")[m
+[32m+[m[32mpublic class OrderItem {[m
+[32m+[m
+[32m+[m[32m    @Id[m
+[32m+[m[32m    @GeneratedValue(strategy = GenerationType.IDENTITY)[m
+[32m+[m[32m    private Long id;[m
+[32m+[m
+[32m+[m[32m    @Column(nullable = false, length = 120)[m
+[32m+[m[32m    private String productName;[m
+[32m+[m
+[32m+[m[32m    @Column(nullable = false)[m
+[32m+[m[32m    private Integer quantity;[m
+[32m+[m
+[32m+[m[32m    @Column(nullable = false, precision = 12, scale = 2)[m
+[32m+[m[32m    private BigDecimal unitPrice;[m
+[32m+[m
+[32m+[m[32m    @ManyToOne(fetch = FetchType.LAZY, optional = false)[m
+[32m+[m[32m    @JoinColumn(name = "order_id", nullable = false)[m
+[32m+[m[32m    private Order order;[m
+[32m+[m
+[32m+[m[32m    protected OrderItem() {[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    public OrderItem(String productName, Integer quantity, BigDecimal unitPrice) {[m
+[32m+[m[32m        this.productName = productName;[m
+[32m+[m[32m        this.quantity = quantity;[m
+[32m+[m[32m        this.unitPrice = unitPrice;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    void attachTo(Order order) {[m
+[32m+[m[32m        this.order = order;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    public BigDecimal subtotal() {[m
+[32m+[m[32m        return unitPrice.multiply(BigDecimal.valueOf(quantity));[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    public Long getId() {[m
+[32m+[m[32m        return id;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    public String getProductName() {[m
+[32m+[m[32m        return productName;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    public Integer getQuantity() {[m
+[32m+[m[32m        return quantity;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    public BigDecimal getUnitPrice() {[m
+[32m+[m[32m        return unitPrice;[m
+[32m+[m[32m    }[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/main/java/com/bacelar/orderflow/domain/OrderStatus.java b/src/main/java/com/bacelar/orderflow/domain/OrderStatus.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..0149c07[m
+[1m--- /dev/null[m
+[1m+++ b/src/main/java/com/bacelar/orderflow/domain/OrderStatus.java[m
+[36m@@ -0,0 +1,7 @@[m
+[32m+[m[32mpackage com.bacelar.orderflow.domain;[m
+[32m+[m
+[32m+[m[32mpublic enum OrderStatus {[m
+[32m+[m[32m    PENDING,[m
+[32m+[m[32m    APPROVED,[m
+[32m+[m[32m    CANCELED[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/main/java/com/bacelar/orderflow/domain/PaymentMethod.java b/src/main/java/com/bacelar/orderflow/domain/PaymentMethod.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..b06eb73[m
+[1m--- /dev/null[m
+[1m+++ b/src/main/java/com/bacelar/orderflow/domain/PaymentMethod.java[m
+[36m@@ -0,0 +1,7 @@[m
+[32m+[m[32mpackage com.bacelar.orderflow.domain;[m
+[32m+[m
+[32m+[m[32mpublic enum PaymentMethod {[m
+[32m+[m[32m    PIX,[m
+[32m+[m[32m    CREDIT_CARD,[m
+[32m+[m[32m    BOLETO[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/main/java/com/bacelar/orderflow/dto/CreateOrderRequest.java b/src/main/java/com/bacelar/orderflow/dto/CreateOrderRequest.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..e40b789[m
+[1m--- /dev/null[m
+[1m+++ b/src/main/java/com/bacelar/orderflow/dto/CreateOrderRequest.java[m
+[36m@@ -0,0 +1,23 @@[m
+[32m+[m[32mpackage com.bacelar.orderflow.dto;[m
+[32m+[m
+[32m+[m[32mimport com.bacelar.orderflow.domain.PaymentMethod;[m
+[32m+[m[32mimport jakarta.validation.Valid;[m
+[32m+[m[32mimport jakarta.validation.constraints.NotBlank;[m
+[32m+[m[32mimport jakarta.validation.constraints.NotEmpty;[m
+[32m+[m[32mimport jakarta.validation.constraints.NotNull;[m
+[32m+[m[32mimport jakarta.validation.constraints.Size;[m
+[32m+[m
+[32m+[m[32mimport java.util.List;[m
+[32m+[m
+[32m+[m[32mpublic record CreateOrderRequest([m
+[32m+[m[32m        @NotBlank(message = "O nome do cliente é obrigatório")[m
+[32m+[m[32m        @Size(max = 120, message = "O nome do cliente deve ter no máximo 120 caracteres")[m
+[32m+[m[32m        String customerName,[m
+[32m+[m
+[32m+[m[32m        @NotNull(message = "A forma de pagamento é obrigatória")[m
+[32m+[m[32m        PaymentMethod paymentMethod,[m
+[32m+[m
+[32m+[m[32m        @NotEmpty(message = "O pedido deve possuir pelo menos um item")[m
+[32m+[m[32m        List<@Valid OrderItemRequest> items[m
+[32m+[m[32m) {[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/main/java/com/bacelar/orderflow/dto/OrderItemRequest.java b/src/main/java/com/bacelar/orderflow/dto/OrderItemRequest.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..9648a38[m
+[1m--- /dev/null[m
+[1m+++ b/src/main/java/com/bacelar/orderflow/dto/OrderItemRequest.java[m
+[36m@@ -0,0 +1,22 @@[m
+[32m+[m[32mpackage com.bacelar.orderflow.dto;[m
+[32m+[m
+[32m+[m[32mimport jakarta.validation.constraints.DecimalMin;[m
+[32m+[m[32mimport jakarta.validation.constraints.Min;[m
+[32m+[m[32mimport jakarta.validation.constraints.NotBlank;[m
+[32m+[m[32mimport jakarta.validation.constraints.NotNull;[m
+[32m+[m
+[32m+[m[32mimport java.math.BigDecimal;[m
+[32m+[m
+[32m+[m[32mpublic record OrderItemRequest([m
+[32m+[m[32m        @NotBlank(message = "O nome do produto é obrigatório")[m
+[32m+[m[32m        String productName,[m
+[32m+[m
+[32m+[m[32m        @NotNull(message = "A quantidade é obrigatória")[m
+[32m+[m[32m        @Min(value = 1, message = "A quantidade deve ser maior que zero")[m
+[32m+[m[32m        Integer quantity,[m
+[32m+[m
+[32m+[m[32m        @NotNull(message = "O preço unitário é obrigatório")[m
+[32m+[m[32m        @DecimalMin(value = "0.01", message = "O preço unitário deve ser maior que zero")[m
+[32m+[m[32m        BigDecimal unitPrice[m
+[32m+[m[32m) {[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/main/java/com/bacelar/orderflow/dto/OrderItemResponse.java b/src/main/java/com/bacelar/orderflow/dto/OrderItemResponse.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..7a3e3fd[m
+[1m--- /dev/null[m
+[1m+++ b/src/main/java/com/bacelar/orderflow/dto/OrderItemResponse.java[m
+[36m@@ -0,0 +1,12 @@[m
+[32m+[m[32mpackage com.bacelar.orderflow.dto;[m
+[32m+[m
+[32m+[m[32mimport java.math.BigDecimal;[m
+[32m+[m
+[32m+[m[32mpublic record OrderItemResponse([m
+[32m+[m[32m        Long id,[m
+[32m+[m[32m        String productName,[m
+[32m+[m[32m        Integer quantity,[m
+[32m+[m[32m        BigDecimal unitPrice,[m
+[32m+[m[32m        BigDecimal subtotal[m
+[32m+[m[32m) {[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/main/java/com/bacelar/orderflow/dto/OrderResponse.java b/src/main/java/com/bacelar/orderflow/dto/OrderResponse.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..1d7b67b[m
+[1m--- /dev/null[m
+[1m+++ b/src/main/java/com/bacelar/orderflow/dto/OrderResponse.java[m
+[36m@@ -0,0 +1,20 @@[m
+[32m+[m[32mpackage com.bacelar.orderflow.dto;[m
+[32m+[m
+[32m+[m[32mimport com.bacelar.orderflow.domain.OrderStatus;[m
+[32m+[m[32mimport com.bacelar.orderflow.domain.PaymentMethod;[m
+[32m+[m
+[32m+[m[32mimport java.math.BigDecimal;[m
+[32m+[m[32mimport java.time.LocalDateTime;[m
+[32m+[m[32mimport java.util.List;[m
+[32m+[m
+[32m+[m[32mpublic record OrderResponse([m
+[32m+[m[32m        Long id,[m
+[32m+[m[32m        String customerName,[m
+[32m+[m[32m        PaymentMethod paymentMethod,[m
+[32m+[m[32m        OrderStatus status,[m
+[32m+[m[32m        BigDecimal total,[m
+[32m+[m[32m        String paymentMessage,[m
+[32m+[m[32m        LocalDateTime createdAt,[m
+[32m+[m[32m        List<OrderItemResponse> items[m
+[32m+[m[32m) {[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/main/java/com/bacelar/orderflow/exception/ApiError.java b/src/main/java/com/bacelar/orderflow/exception/ApiError.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..1800a6a[m
+[1m--- /dev/null[m
+[1m+++ b/src/main/java/com/bacelar/orderflow/exception/ApiError.java[m
+[36m@@ -0,0 +1,14 @@[m
+[32m+[m[32mpackage com.bacelar.orderflow.exception;[m
+[32m+[m
+[32m+[m[32mimport java.time.LocalDateTime;[m
+[32m+[m[32mimport java.util.Map;[m
+[32m+[m
+[32m+[m[32mpublic record ApiError([m
+[32m+[m[32m        LocalDateTime timestamp,[m
+[32m+[m[32m        int status,[m
+[32m+[m[32m        String error,[m
+[32m+[m[32m        String message,[m
+[32m+[m[32m        String path,[m
+[32m+[m[32m        Map<String, String> validationErrors[m
+[32m+[m[32m) {[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/main/java/com/bacelar/orderflow/exception/BusinessException.java b/src/main/java/com/bacelar/orderflow/exception/BusinessException.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..a71b886[m
+[1m--- /dev/null[m
+[1m+++ b/src/main/java/com/bacelar/orderflow/exception/BusinessException.java[m
+[36m@@ -0,0 +1,8 @@[m
+[32m+[m[32mpackage com.bacelar.orderflow.exception;[m
+[32m+[m
+[32m+[m[32mpublic class BusinessException extends RuntimeException {[m
+[32m+[m
+[32m+[m[32m    public BusinessException(String message) {[m
+[32m+[m[32m        super(message);[m
+[32m+[m[32m    }[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/main/java/com/bacelar/orderflow/exception/GlobalExceptionHandler.java b/src/main/java/com/bacelar/orderflow/exception/GlobalExceptionHandler.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..19749ba[m
+[1m--- /dev/null[m
+[1m+++ b/src/main/java/com/bacelar/orderflow/exception/GlobalExceptionHandler.java[m
+[36m@@ -0,0 +1,93 @@[m
+[32m+[m[32mpackage com.bacelar.orderflow.exception;[m
+[32m+[m
+[32m+[m[32mimport jakarta.servlet.http.HttpServletRequest;[m
+[32m+[m[32mimport org.springframework.http.HttpStatus;[m
+[32m+[m[32mimport org.springframework.http.ResponseEntity;[m
+[32m+[m[32mimport org.springframework.http.converter.HttpMessageNotReadableException;[m
+[32m+[m[32mimport org.springframework.web.bind.MethodArgumentNotValidException;[m
+[32m+[m[32mimport org.springframework.web.bind.annotation.ExceptionHandler;[m
+[32m+[m[32mimport org.springframework.web.bind.annotation.RestControllerAdvice;[m
+[32m+[m
+[32m+[m[32mimport java.time.LocalDateTime;[m
+[32m+[m[32mimport java.util.LinkedHashMap;[m
+[32m+[m[32mimport java.util.Map;[m
+[32m+[m
+[32m+[m[32m@RestControllerAdvice[m
+[32m+[m[32mpublic class GlobalExceptionHandler {[m
+[32m+[m
+[32m+[m[32m    @ExceptionHandler(ResourceNotFoundException.class)[m
+[32m+[m[32m    public ResponseEntity<ApiError> handleNotFound([m
+[32m+[m[32m            ResourceNotFoundException exception,[m
+[32m+[m[32m            HttpServletRequest request[m
+[32m+[m[32m    ) {[m
+[32m+[m[32m        return build([m
+[32m+[m[32m                HttpStatus.NOT_FOUND,[m
+[32m+[m[32m                exception.getMessage(),[m
+[32m+[m[32m                request.getRequestURI(),[m
+[32m+[m[32m                Map.of()[m
+[32m+[m[32m        );[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    @ExceptionHandler(BusinessException.class)[m
+[32m+[m[32m    public ResponseEntity<ApiError> handleBusiness([m
+[32m+[m[32m            BusinessException exception,[m
+[32m+[m[32m            HttpServletRequest request[m
+[32m+[m[32m    ) {[m
+[32m+[m[32m        return build([m
+[32m+[m[32m                HttpStatus.BAD_REQUEST,[m
+[32m+[m[32m                exception.getMessage(),[m
+[32m+[m[32m                request.getRequestURI(),[m
+[32m+[m[32m                Map.of()[m
+[32m+[m[32m        );[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    @ExceptionHandler(MethodArgumentNotValidException.class)[m
+[32m+[m[32m    public ResponseEntity<ApiError> handleValidation([m
+[32m+[m[32m            MethodArgumentNotValidException exception,[m
+[32m+[m[32m            HttpServletRequest request[m
+[32m+[m[32m    ) {[m
+[32m+[m[32m        Map<String, String> errors = new LinkedHashMap<>();[m
+[32m+[m
+[32m+[m[32m        exception.getBindingResult().getFieldErrors().forEach(error ->[m
+[32m+[m[32m                errors.putIfAbsent(error.getField(), error.getDefaultMessage())[m
+[32m+[m[32m        );[m
+[32m+[m
+[32m+[m[32m        return build([m
+[32m+[m[32m                HttpStatus.BAD_REQUEST,[m
+[32m+[m[32m                "Existem campos inválidos na requisição.",[m
+[32m+[m[32m                request.getRequestURI(),[m
+[32m+[m[32m                errors[m
+[32m+[m[32m        );[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    @ExceptionHandler(HttpMessageNotReadableException.class)[m
+[32m+[m[32m    public ResponseEntity<ApiError> handleUnreadable([m
+[32m+[m[32m            HttpMessageNotReadableException exception,[m
+[32m+[m[32m            HttpServletRequest request[m
+[32m+[m[32m    ) {[m
+[32m+[m[32m        return build([m
+[32m+[m[32m                HttpStatus.BAD_REQUEST,[m
+[32m+[m[32m                "JSON inválido ou valor não reconhecido. Verifique, por exemplo, a forma de pagamento.",[m
+[32m+[m[32m                request.getRequestURI(),[m
+[32m+[m[32m                Map.of()[m
+[32m+[m[32m        );[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    private ResponseEntity<ApiError> build([m
+[32m+[m[32m            HttpStatus status,[m
+[32m+[m[32m            String message,[m
+[32m+[m[32m            String path,[m
+[32m+[m[32m            Map<String, String> validationErrors[m
+[32m+[m[32m    ) {[m
+[32m+[m[32m        var error = new ApiError([m
+[32m+[m[32m                LocalDateTime.now(),[m
+[32m+[m[32m                status.value(),[m
+[32m+[m[32m                status.getReasonPhrase(),[m
+[32m+[m[32m                message,[m
+[32m+[m[32m                path,[m
+[32m+[m[32m                validationErrors[m
+[32m+[m[32m        );[m
+[32m+[m
+[32m+[m[32m        return ResponseEntity.status(status).body(error);[m
+[32m+[m[32m    }[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/main/java/com/bacelar/orderflow/exception/ResourceNotFoundException.java b/src/main/java/com/bacelar/orderflow/exception/ResourceNotFoundException.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..15586ca[m
+[1m--- /dev/null[m
+[1m+++ b/src/main/java/com/bacelar/orderflow/exception/ResourceNotFoundException.java[m
+[36m@@ -0,0 +1,8 @@[m
+[32m+[m[32mpackage com.bacelar.orderflow.exception;[m
+[32m+[m
+[32m+[m[32mpublic class ResourceNotFoundException extends RuntimeException {[m
+[32m+[m
+[32m+[m[32m    public ResourceNotFoundException(String message) {[m
+[32m+[m[32m        super(message);[m
+[32m+[m[32m    }[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/main/java/com/bacelar/orderflow/mapper/OrderMapper.java b/src/main/java/com/bacelar/orderflow/mapper/OrderMapper.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..2fd60b4[m
+[1m--- /dev/null[m
+[1m+++ b/src/main/java/com/bacelar/orderflow/mapper/OrderMapper.java[m
+[36m@@ -0,0 +1,33 @@[m
+[32m+[m[32mpackage com.bacelar.orderflow.mapper;[m
+[32m+[m
+[32m+[m[32mimport com.bacelar.orderflow.domain.Order;[m
+[32m+[m[32mimport com.bacelar.orderflow.dto.OrderItemResponse;[m
+[32m+[m[32mimport com.bacelar.orderflow.dto.OrderResponse;[m
+[32m+[m[32mimport org.springframework.stereotype.Component;[m
+[32m+[m
+[32m+[m[32m@Component[m
+[32m+[m[32mpublic class OrderMapper {[m
+[32m+[m
+[32m+[m[32m    public OrderResponse toResponse(Order order) {[m
+[32m+[m[32m        var items = order.getItems().stream()[m
+[32m+[m[32m                .map(item -> new OrderItemResponse([m
+[32m+[m[32m                        item.getId(),[m
+[32m+[m[32m                        item.getProductName(),[m
+[32m+[m[32m                        item.getQuantity(),[m
+[32m+[m[32m                        item.getUnitPrice(),[m
+[32m+[m[32m                        item.subtotal()[m
+[32m+[m[32m                ))[m
+[32m+[m[32m                .toList();[m
+[32m+[m
+[32m+[m[32m        return new OrderResponse([m
+[32m+[m[32m                order.getId(),[m
+[32m+[m[32m                order.getCustomerName(),[m
+[32m+[m[32m                order.getPaymentMethod(),[m
+[32m+[m[32m                order.getStatus(),[m
+[32m+[m[32m                order.getTotal(),[m
+[32m+[m[32m                order.getPaymentMessage(),[m
+[32m+[m[32m                order.getCreatedAt(),[m
+[32m+[m[32m                items[m
+[32m+[m[32m        );[m
+[32m+[m[32m    }[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/main/java/com/bacelar/orderflow/payment/BoletoPaymentStrategy.java b/src/main/java/com/bacelar/orderflow/payment/BoletoPaymentStrategy.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..0a32843[m
+[1m--- /dev/null[m
+[1m+++ b/src/main/java/com/bacelar/orderflow/payment/BoletoPaymentStrategy.java[m
+[36m@@ -0,0 +1,21 @@[m
+[32m+[m[32mpackage com.bacelar.orderflow.payment;[m
+[32m+[m
+[32m+[m[32mimport com.bacelar.orderflow.domain.Order;[m
+[32m+[m[32mimport com.bacelar.orderflow.domain.PaymentMethod;[m
+[32m+[m[32mimport org.springframework.stereotype.Component;[m
+[32m+[m
+[32m+[m[32m@Component[m
+[32m+[m[32mpublic class BoletoPaymentStrategy implements PaymentStrategy {[m
+[32m+[m
+[32m+[m[32m    @Override[m
+[32m+[m[32m    public PaymentMethod supportedMethod() {[m
+[32m+[m[32m        return PaymentMethod.BOLETO;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    @Override[m
+[32m+[m[32m    public PaymentResult process(Order order) {[m
+[32m+[m[32m        return PaymentResult.approved([m
+[32m+[m[32m                "Boleto simulado emitido e pedido liberado para fins de demonstração."[m
+[32m+[m[32m        );[m
+[32m+[m[32m    }[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/main/java/com/bacelar/orderflow/payment/CreditCardPaymentStrategy.java b/src/main/java/com/bacelar/orderflow/payment/CreditCardPaymentStrategy.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..b947df6[m
+[1m--- /dev/null[m
+[1m+++ b/src/main/java/com/bacelar/orderflow/payment/CreditCardPaymentStrategy.java[m
+[36m@@ -0,0 +1,21 @@[m
+[32m+[m[32mpackage com.bacelar.orderflow.payment;[m
+[32m+[m
+[32m+[m[32mimport com.bacelar.orderflow.domain.Order;[m
+[32m+[m[32mimport com.bacelar.orderflow.domain.PaymentMethod;[m
+[32m+[m[32mimport org.springframework.stereotype.Component;[m
+[32m+[m
+[32m+[m[32m@Component[m
+[32m+[m[32mpublic class CreditCardPaymentStrategy implements PaymentStrategy {[m
+[32m+[m
+[32m+[m[32m    @Override[m
+[32m+[m[32m    public PaymentMethod supportedMethod() {[m
+[32m+[m[32m        return PaymentMethod.CREDIT_CARD;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    @Override[m
+[32m+[m[32m    public PaymentResult process(Order order) {[m
+[32m+[m[32m        return PaymentResult.approved([m
+[32m+[m[32m                "Pagamento com cartão de crédito aprovado em ambiente simulado."[m
+[32m+[m[32m        );[m
+[32m+[m[32m    }[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/main/java/com/bacelar/orderflow/payment/PaymentResult.java b/src/main/java/com/bacelar/orderflow/payment/PaymentResult.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..c2ee1fb[m
+[1m--- /dev/null[m
+[1m+++ b/src/main/java/com/bacelar/orderflow/payment/PaymentResult.java[m
+[36m@@ -0,0 +1,8 @@[m
+[32m+[m[32mpackage com.bacelar.orderflow.payment;[m
+[32m+[m
+[32m+[m[32mpublic record PaymentResult(boolean approved, String message) {[m
+[32m+[m
+[32m+[m[32m    public static PaymentResult approved(String message) {[m
+[32m+[m[32m        return new PaymentResult(true, message);[m
+[32m+[m[32m    }[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/main/java/com/bacelar/orderflow/payment/PaymentStrategy.java b/src/main/java/com/bacelar/orderflow/payment/PaymentStrategy.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..f22cc5c[m
+[1m--- /dev/null[m
+[1m+++ b/src/main/java/com/bacelar/orderflow/payment/PaymentStrategy.java[m
+[36m@@ -0,0 +1,11 @@[m
+[32m+[m[32mpackage com.bacelar.orderflow.payment;[m
+[32m+[m
+[32m+[m[32mimport com.bacelar.orderflow.domain.Order;[m
+[32m+[m[32mimport com.bacelar.orderflow.domain.PaymentMethod;[m
+[32m+[m
+[32m+[m[32mpublic interface PaymentStrategy {[m
+[32m+[m
+[32m+[m[32m    PaymentMethod supportedMethod();[m
+[32m+[m
+[32m+[m[32m    PaymentResult process(Order order);[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/main/java/com/bacelar/orderflow/payment/PaymentStrategyResolver.java b/src/main/java/com/bacelar/orderflow/payment/PaymentStrategyResolver.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..95750d5[m
+[1m--- /dev/null[m
+[1m+++ b/src/main/java/com/bacelar/orderflow/payment/PaymentStrategyResolver.java[m
+[36m@@ -0,0 +1,38 @@[m
+[32m+[m[32mpackage com.bacelar.orderflow.payment;[m
+[32m+[m
+[32m+[m[32mimport com.bacelar.orderflow.domain.PaymentMethod;[m
+[32m+[m[32mimport com.bacelar.orderflow.exception.BusinessException;[m
+[32m+[m[32mimport org.springframework.stereotype.Component;[m
+[32m+[m
+[32m+[m[32mimport java.util.EnumMap;[m
+[32m+[m[32mimport java.util.List;[m
+[32m+[m[32mimport java.util.Map;[m
+[32m+[m
+[32m+[m[32m@Component[m
+[32m+[m[32mpublic class PaymentStrategyResolver {[m
+[32m+[m
+[32m+[m[32m    private final Map<PaymentMethod, PaymentStrategy> strategies;[m
+[32m+[m
+[32m+[m[32m    public PaymentStrategyResolver(List<PaymentStrategy> strategies) {[m
+[32m+[m[32m        this.strategies = new EnumMap<>(PaymentMethod.class);[m
+[32m+[m
+[32m+[m[32m        for (PaymentStrategy strategy : strategies) {[m
+[32m+[m[32m            PaymentStrategy previous = this.strategies.put(strategy.supportedMethod(), strategy);[m
+[32m+[m[32m            if (previous != null) {[m
+[32m+[m[32m                throw new IllegalStateException([m
+[32m+[m[32m                        "Mais de uma estratégia registrada para " + strategy.supportedMethod()[m
+[32m+[m[32m                );[m
+[32m+[m[32m            }[m
+[32m+[m[32m        }[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    public PaymentStrategy resolve(PaymentMethod method) {[m
+[32m+[m[32m        PaymentStrategy strategy = strategies.get(method);[m
+[32m+[m
+[32m+[m[32m        if (strategy == null) {[m
+[32m+[m[32m            throw new BusinessException("Forma de pagamento não suportada: " + method);[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        return strategy;[m
+[32m+[m[32m    }[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/main/java/com/bacelar/orderflow/payment/PixPaymentStrategy.java b/src/main/java/com/bacelar/orderflow/payment/PixPaymentStrategy.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..558272e[m
+[1m--- /dev/null[m
+[1m+++ b/src/main/java/com/bacelar/orderflow/payment/PixPaymentStrategy.java[m
+[36m@@ -0,0 +1,21 @@[m
+[32m+[m[32mpackage com.bacelar.orderflow.payment;[m
+[32m+[m
+[32m+[m[32mimport com.bacelar.orderflow.domain.Order;[m
+[32m+[m[32mimport com.bacelar.orderflow.domain.PaymentMethod;[m
+[32m+[m[32mimport org.springframework.stereotype.Component;[m
+[32m+[m
+[32m+[m[32m@Component[m
+[32m+[m[32mpublic class PixPaymentStrategy implements PaymentStrategy {[m
+[32m+[m
+[32m+[m[32m    @Override[m
+[32m+[m[32m    public PaymentMethod supportedMethod() {[m
+[32m+[m[32m        return PaymentMethod.PIX;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    @Override[m
+[32m+[m[32m    public PaymentResult process(Order order) {[m
+[32m+[m[32m        return PaymentResult.approved([m
+[32m+[m[32m                "Pagamento PIX aprovado. QR Code simulado gerado para o pedido."[m
+[32m+[m[32m        );[m
+[32m+[m[32m    }[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/main/java/com/bacelar/orderflow/repository/OrderRepository.java b/src/main/java/com/bacelar/orderflow/repository/OrderRepository.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..67ae446[m
+[1m--- /dev/null[m
+[1m+++ b/src/main/java/com/bacelar/orderflow/repository/OrderRepository.java[m
+[36m@@ -0,0 +1,7 @@[m
+[32m+[m[32mpackage com.bacelar.orderflow.repository;[m
+[32m+[m
+[32m+[m[32mimport com.bacelar.orderflow.domain.Order;[m
+[32m+[m[32mimport org.springframework.data.jpa.repository.JpaRepository;[m
+[32m+[m
+[32m+[m[32mpublic interface OrderRepository extends JpaRepository<Order, Long> {[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/main/java/com/bacelar/orderflow/service/OrderService.java b/src/main/java/com/bacelar/orderflow/service/OrderService.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..d379b31[m
+[1m--- /dev/null[m
+[1m+++ b/src/main/java/com/bacelar/orderflow/service/OrderService.java[m
+[36m@@ -0,0 +1,95 @@[m
+[32m+[m[32mpackage com.bacelar.orderflow.service;[m
+[32m+[m
+[32m+[m[32mimport com.bacelar.orderflow.domain.Order;[m
+[32m+[m[32mimport com.bacelar.orderflow.domain.OrderItem;[m
+[32m+[m[32mimport com.bacelar.orderflow.domain.OrderStatus;[m
+[32m+[m[32mimport com.bacelar.orderflow.dto.CreateOrderRequest;[m
+[32m+[m[32mimport com.bacelar.orderflow.dto.OrderResponse;[m
+[32m+[m[32mimport com.bacelar.orderflow.exception.BusinessException;[m
+[32m+[m[32mimport com.bacelar.orderflow.exception.ResourceNotFoundException;[m
+[32m+[m[32mimport com.bacelar.orderflow.mapper.OrderMapper;[m
+[32m+[m[32mimport com.bacelar.orderflow.payment.PaymentStrategyResolver;[m
+[32m+[m[32mimport com.bacelar.orderflow.repository.OrderRepository;[m
+[32m+[m[32mimport com.bacelar.orderflow.validation.OrderValidationHandler;[m
+[32m+[m[32mimport org.springframework.beans.factory.annotation.Qualifier;[m
+[32m+[m[32mimport org.springframework.stereotype.Service;[m
+[32m+[m[32mimport org.springframework.transaction.annotation.Transactional;[m
+[32m+[m
+[32m+[m[32mimport java.util.List;[m
+[32m+[m
+[32m+[m[32m@Service[m
+[32m+[m[32mpublic class OrderService {[m
+[32m+[m
+[32m+[m[32m    private final OrderRepository orderRepository;[m
+[32m+[m[32m    private final OrderValidationHandler validationChain;[m
+[32m+[m[32m    private final PaymentStrategyResolver paymentStrategyResolver;[m
+[32m+[m[32m    private final OrderMapper orderMapper;[m
+[32m+[m
+[32m+[m[32m    public OrderService([m
+[32m+[m[32m            OrderRepository orderRepository,[m
+[32m+[m[32m            @Qualifier("orderValidationChain") OrderValidationHandler validationChain,[m
+[32m+[m[32m            PaymentStrategyResolver paymentStrategyResolver,[m
+[32m+[m[32m            OrderMapper orderMapper[m
+[32m+[m[32m    ) {[m
+[32m+[m[32m        this.orderRepository = orderRepository;[m
+[32m+[m[32m        this.validationChain = validationChain;[m
+[32m+[m[32m        this.paymentStrategyResolver = paymentStrategyResolver;[m
+[32m+[m[32m        this.orderMapper = orderMapper;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    @Transactional[m
+[32m+[m[32m    public OrderResponse create(CreateOrderRequest request) {[m
+[32m+[m[32m        validationChain.validate(request);[m
+[32m+[m
+[32m+[m[32m        var order = new Order(request.customerName().trim(), request.paymentMethod());[m
+[32m+[m
+[32m+[m[32m        request.items().forEach(item -> order.addItem([m
+[32m+[m[32m                new OrderItem([m
+[32m+[m[32m                        item.productName().trim(),[m
+[32m+[m[32m                        item.quantity(),[m
+[32m+[m[32m                        item.unitPrice()[m
+[32m+[m[32m                )[m
+[32m+[m[32m        ));[m
+[32m+[m
+[32m+[m[32m        orderRepository.saveAndFlush(order);[m
+[32m+[m
+[32m+[m[32m        var strategy = paymentStrategyResolver.resolve(order.getPaymentMethod());[m
+[32m+[m[32m        var paymentResult = strategy.process(order);[m
+[32m+[m
+[32m+[m[32m        if (!paymentResult.approved()) {[m
+[32m+[m[32m            throw new BusinessException("Pagamento recusado: " + paymentResult.message());[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        order.approve(paymentResult.message());[m
+[32m+[m[32m        return orderMapper.toResponse(order);[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    @Transactional(readOnly = true)[m
+[32m+[m[32m    public List<OrderResponse> findAll() {[m
+[32m+[m[32m        return orderRepository.findAll().stream()[m
+[32m+[m[32m                .map(orderMapper::toResponse)[m
+[32m+[m[32m                .toList();[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    @Transactional(readOnly = true)[m
+[32m+[m[32m    public OrderResponse findById(Long id) {[m
+[32m+[m[32m        return orderMapper.toResponse(findEntity(id));[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    @Transactional[m
+[32m+[m[32m    public OrderResponse cancel(Long id) {[m
+[32m+[m[32m        Order order = findEntity(id);[m
+[32m+[m
+[32m+[m[32m        if (order.getStatus() == OrderStatus.CANCELED) {[m
+[32m+[m[32m            throw new BusinessException("O pedido já está cancelado.");[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        order.cancel();[m
+[32m+[m[32m        return orderMapper.toResponse(order);[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    private Order findEntity(Long id) {[m
+[32m+[m[32m        return orderRepository.findById(id)[m
+[32m+[m[32m                .orElseThrow(() -> new ResourceNotFoundException("Pedido não encontrado: " + id));[m
+[32m+[m[32m    }[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/main/java/com/bacelar/orderflow/validation/CustomerValidationHandler.java b/src/main/java/com/bacelar/orderflow/validation/CustomerValidationHandler.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..d30f165[m
+[1m--- /dev/null[m
+[1m+++ b/src/main/java/com/bacelar/orderflow/validation/CustomerValidationHandler.java[m
+[36m@@ -0,0 +1,14 @@[m
+[32m+[m[32mpackage com.bacelar.orderflow.validation;[m
+[32m+[m
+[32m+[m[32mimport com.bacelar.orderflow.dto.CreateOrderRequest;[m
+[32m+[m[32mimport com.bacelar.orderflow.exception.BusinessException;[m
+[32m+[m
+[32m+[m[32mpublic class CustomerValidationHandler extends OrderValidationHandler {[m
+[32m+[m
+[32m+[m[32m    @Override[m
+[32m+[m[32m    protected void doValidate(CreateOrderRequest request) {[m
+[32m+[m[32m        if (request.customerName() == null || request.customerName().isBlank()) {[m
+[32m+[m[32m            throw new BusinessException("O pedido precisa estar associado a um cliente válido.");[m
+[32m+[m[32m        }[m
+[32m+[m[32m    }[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/main/java/com/bacelar/orderflow/validation/ItemsValidationHandler.java b/src/main/java/com/bacelar/orderflow/validation/ItemsValidationHandler.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..b15cc7a[m
+[1m--- /dev/null[m
+[1m+++ b/src/main/java/com/bacelar/orderflow/validation/ItemsValidationHandler.java[m
+[36m@@ -0,0 +1,14 @@[m
+[32m+[m[32mpackage com.bacelar.orderflow.validation;[m
+[32m+[m
+[32m+[m[32mimport com.bacelar.orderflow.dto.CreateOrderRequest;[m
+[32m+[m[32mimport com.bacelar.orderflow.exception.BusinessException;[m
+[32m+[m
+[32m+[m[32mpublic class ItemsValidationHandler extends OrderValidationHandler {[m
+[32m+[m
+[32m+[m[32m    @Override[m
+[32m+[m[32m    protected void doValidate(CreateOrderRequest request) {[m
+[32m+[m[32m        if (request.items() == null || request.items().isEmpty()) {[m
+[32m+[m[32m            throw new BusinessException("O pedido deve possuir pelo menos um item.");[m
+[32m+[m[32m        }[m
+[32m+[m[32m    }[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/main/java/com/bacelar/orderflow/validation/OrderValidationHandler.java b/src/main/java/com/bacelar/orderflow/validation/OrderValidationHandler.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..7dccd44[m
+[1m--- /dev/null[m
+[1m+++ b/src/main/java/com/bacelar/orderflow/validation/OrderValidationHandler.java[m
+[36m@@ -0,0 +1,23 @@[m
+[32m+[m[32mpackage com.bacelar.orderflow.validation;[m
+[32m+[m
+[32m+[m[32mimport com.bacelar.orderflow.dto.CreateOrderRequest;[m
+[32m+[m
+[32m+[m[32mpublic abstract class OrderValidationHandler {[m
+[32m+[m
+[32m+[m[32m    private OrderValidationHandler next;[m
+[32m+[m
+[32m+[m[32m    public OrderValidationHandler linkWith(OrderValidationHandler next) {[m
+[32m+[m[32m        this.next = next;[m
+[32m+[m[32m        return next;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    public final void validate(CreateOrderRequest request) {[m
+[32m+[m[32m        doValidate(request);[m
+[32m+[m
+[32m+[m[32m        if (next != null) {[m
+[32m+[m[32m            next.validate(request);[m
+[32m+[m[32m        }[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    protected abstract void doValidate(CreateOrderRequest request);[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/main/java/com/bacelar/orderflow/validation/StockValidationHandler.java b/src/main/java/com/bacelar/orderflow/validation/StockValidationHandler.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..27505b3[m
+[1m--- /dev/null[m
+[1m+++ b/src/main/java/com/bacelar/orderflow/validation/StockValidationHandler.java[m
+[36m@@ -0,0 +1,22 @@[m
+[32m+[m[32mpackage com.bacelar.orderflow.validation;[m
+[32m+[m
+[32m+[m[32mimport com.bacelar.orderflow.dto.CreateOrderRequest;[m
+[32m+[m[32mimport com.bacelar.orderflow.dto.OrderItemRequest;[m
+[32m+[m[32mimport com.bacelar.orderflow.exception.BusinessException;[m
+[32m+[m
+[32m+[m[32mpublic class StockValidationHandler extends OrderValidationHandler {[m
+[32m+[m
+[32m+[m[32m    private static final int MAX_QUANTITY_PER_ITEM = 50;[m
+[32m+[m
+[32m+[m[32m    @Override[m
+[32m+[m[32m    protected void doValidate(CreateOrderRequest request) {[m
+[32m+[m[32m        for (OrderItemRequest item : request.items()) {[m
+[32m+[m[32m            if (item.quantity() != null && item.quantity() > MAX_QUANTITY_PER_ITEM) {[m
+[32m+[m[32m                throw new BusinessException([m
+[32m+[m[32m                        "Estoque insuficiente para o produto '%s'. Limite simulado: %d unidades."[m
+[32m+[m[32m                                .formatted(item.productName(), MAX_QUANTITY_PER_ITEM)[m
+[32m+[m[32m                );[m
+[32m+[m[32m            }[m
+[32m+[m[32m        }[m
+[32m+[m[32m    }[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/main/resources/application.properties b/src/main/resources/application.properties[m
+[1mnew file mode 100644[m
+[1mindex 0000000..2e683ac[m
+[1m--- /dev/null[m
+[1m+++ b/src/main/resources/application.properties[m
+[36m@@ -0,0 +1,15 @@[m
+[32m+[m[32mspring.application.name=orderflow-api[m
+[32m+[m
+[32m+[m[32mserver.port=8080[m
+[32m+[m
+[32m+[m[32mspring.datasource.url=jdbc:h2:mem:orderflow;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE[m
+[32m+[m[32mspring.datasource.driver-class-name=org.h2.Driver[m
+[32m+[m[32mspring.datasource.username=sa[m
+[32m+[m[32mspring.datasource.password=[m
+[32m+[m
+[32m+[m[32mspring.jpa.hibernate.ddl-auto=create-drop[m
+[32m+[m[32mspring.jpa.open-in-view=false[m
+[32m+[m[32mspring.jpa.show-sql=false[m
+[32m+[m
+[32m+[m[32mspring.h2.console.enabled=true[m
+[32m+[m[32mspring.h2.console.path=/h2-console[m
+[1mdiff --git a/src/test/java/com/bacelar/orderflow/payment/PaymentStrategyResolverTest.java b/src/test/java/com/bacelar/orderflow/payment/PaymentStrategyResolverTest.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..b15ad35[m
+[1m--- /dev/null[m
+[1m+++ b/src/test/java/com/bacelar/orderflow/payment/PaymentStrategyResolverTest.java[m
+[36m@@ -0,0 +1,33 @@[m
+[32m+[m[32mpackage com.bacelar.orderflow.payment;[m
+[32m+[m
+[32m+[m[32mimport com.bacelar.orderflow.domain.PaymentMethod;[m
+[32m+[m[32mimport org.junit.jupiter.api.Test;[m
+[32m+[m
+[32m+[m[32mimport java.util.List;[m
+[32m+[m
+[32m+[m[32mimport static org.junit.jupiter.api.Assertions.assertInstanceOf;[m
+[32m+[m
+[32m+[m[32mclass PaymentStrategyResolverTest {[m
+[32m+[m
+[32m+[m[32m    @Test[m
+[32m+[m[32m    void shouldResolvePixStrategy() {[m
+[32m+[m[32m        var resolver = new PaymentStrategyResolver(List.of([m
+[32m+[m[32m                new PixPaymentStrategy(),[m
+[32m+[m[32m                new CreditCardPaymentStrategy(),[m
+[32m+[m[32m                new BoletoPaymentStrategy()[m
+[32m+[m[32m        ));[m
+[32m+[m
+[32m+[m[32m        assertInstanceOf(PixPaymentStrategy.class, resolver.resolve(PaymentMethod.PIX));[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    @Test[m
+[32m+[m[32m    void shouldResolveCreditCardStrategy() {[m
+[32m+[m[32m        var resolver = new PaymentStrategyResolver(List.of([m
+[32m+[m[32m                new PixPaymentStrategy(),[m
+[32m+[m[32m                new CreditCardPaymentStrategy(),[m
+[32m+[m[32m                new BoletoPaymentStrategy()[m
+[32m+[m[32m        ));[m
+[32m+[m
+[32m+[m[32m        assertInstanceOf(CreditCardPaymentStrategy.class, resolver.resolve(PaymentMethod.CREDIT_CARD));[m
+[32m+[m[32m    }[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/test/java/com/bacelar/orderflow/validation/OrderValidationChainTest.java b/src/test/java/com/bacelar/orderflow/validation/OrderValidationChainTest.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..af23edd[m
+[1m--- /dev/null[m
+[1m+++ b/src/test/java/com/bacelar/orderflow/validation/OrderValidationChainTest.java[m
+[36m@@ -0,0 +1,46 @@[m
+[32m+[m[32mpackage com.bacelar.orderflow.validation;[m
+[32m+[m
+[32m+[m[32mimport com.bacelar.orderflow.domain.PaymentMethod;[m
+[32m+[m[32mimport com.bacelar.orderflow.dto.CreateOrderRequest;[m
+[32m+[m[32mimport com.bacelar.orderflow.dto.OrderItemRequest;[m
+[32m+[m[32mimport com.bacelar.orderflow.exception.BusinessException;[m
+[32m+[m[32mimport org.junit.jupiter.api.Test;[m
+[32m+[m
+[32m+[m[32mimport java.math.BigDecimal;[m
+[32m+[m[32mimport java.util.List;[m
+[32m+[m
+[32m+[m[32mimport static org.junit.jupiter.api.Assertions.assertDoesNotThrow;[m
+[32m+[m[32mimport static org.junit.jupiter.api.Assertions.assertThrows;[m
+[32m+[m
+[32m+[m[32mclass OrderValidationChainTest {[m
+[32m+[m
+[32m+[m[32m    private OrderValidationHandler chain() {[m
+[32m+[m[32m        var customer = new CustomerValidationHandler();[m
+[32m+[m[32m        var items = new ItemsValidationHandler();[m
+[32m+[m[32m        var stock = new StockValidationHandler();[m
+[32m+[m[32m        customer.linkWith(items).linkWith(stock);[m
+[32m+[m[32m        return customer;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    @Test[m
+[32m+[m[32m    void shouldApproveValidRequest() {[m
+[32m+[m[32m        var request = new CreateOrderRequest([m
+[32m+[m[32m                "Guilherme",[m
+[32m+[m[32m                PaymentMethod.PIX,[m
+[32m+[m[32m                List.of(new OrderItemRequest("Teclado", 2, new BigDecimal("199.90")))[m
+[32m+[m[32m        );[m
+[32m+[m
+[32m+[m[32m        assertDoesNotThrow(() -> chain().validate(request));[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    @Test[m
+[32m+[m[32m    void shouldRejectQuantityAboveSimulatedStock() {[m
+[32m+[m[32m        var request = new CreateOrderRequest([m
+[32m+[m[32m                "Guilherme",[m
+[32m+[m[32m                PaymentMethod.PIX,[m
+[32m+[m[32m                List.of(new OrderItemRequest("Teclado", 51, new BigDecimal("199.90")))[m
+[32m+[m[32m        );[m
+[32m+[m
+[32m+[m[32m        assertThrows(BusinessException.class, () -> chain().validate(request));[m
+[32m+[m[32m    }[m
+[32m+[m[32m}[m

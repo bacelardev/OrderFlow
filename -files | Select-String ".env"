@@ -1,0 +1,250 @@
+[1mdiff --git a/README.md b/README.md[m
+[1mindex 74762ba..7652218 100644[m
+[1m--- a/README.md[m
+[1m+++ b/README.md[m
+[36m@@ -1 +1,243 @@[m
+[31m-# OrderFlow[m
+\ No newline at end of file[m
+[32m+[m[32mgit status# OrderFlow API[m
+[32m+[m
+[32m+[m[32mAPI REST desenvolvida em **Java + Spring Boot** para demonstrar, na prática, a aplicação de **Design Patterns** em um fluxo de processamento de pedidos.[m
+[32m+[m
+[32m+[m[32mO projeto foi criado como entrega de um desafio de padrões de projeto e procura mostrar não apenas a estrutura dos padrões, mas **onde eles resolvem problemas reais de organização, desacoplamento e extensibilidade**.[m
+[32m+[m
+[32m+[m[32m## Funcionalidades[m
+[32m+[m
+[32m+[m[32m- Criar pedidos com um ou mais itens;[m
+[32m+[m[32m- Calcular automaticamente o valor total;[m
+[32m+[m[32m- Validar o pedido por uma cadeia de regras;[m
+[32m+[m[32m- Processar pagamentos simulados via PIX, cartão de crédito ou boleto;[m
+[32m+[m[32m- Listar pedidos;[m
+[32m+[m[32m- Buscar pedido por ID;[m
+[32m+[m[32m- Cancelar pedidos;[m
+[32m+[m[32m- Tratamento global de erros e validação de entrada;[m
+[32m+[m[32m- Endpoint explicativo dos padrões utilizados;[m
+[32m+[m[32m- Banco H2 em memória para execução rápida.[m
+[32m+[m
+[32m+[m[32m## Design Patterns aplicados[m
+[32m+[m
+[32m+[m[32m### 1. Strategy[m
+[32m+[m
+[32m+[m[32mO padrão **Strategy** foi aplicado no processamento de pagamentos.[m
+[32m+[m
+[32m+[m[32mCada forma de pagamento possui uma classe independente que implementa `PaymentStrategy`:[m
+[32m+[m
+[32m+[m[32m```text[m
+[32m+[m[32mPaymentStrategy[m
+[32m+[m[32m├── PixPaymentStrategy[m
+[32m+[m[32m├── CreditCardPaymentStrategy[m
+[32m+[m[32m└── BoletoPaymentStrategy[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mO `OrderService` não precisa conhecer `if/else` para cada meio de pagamento. O `PaymentStrategyResolver` seleciona a estratégia adequada em tempo de execução.[m
+[32m+[m
+[32m+[m[32mIsso facilita adicionar novas formas de pagamento sem alterar a regra principal do pedido.[m
+[32m+[m
+[32m+[m[32m### 2. Chain of Responsibility[m
+[32m+[m
+[32m+[m[32mO padrão **Chain of Responsibility** organiza as validações do pedido:[m
+[32m+[m
+[32m+[m[32m```text[m
+[32m+[m[32mCustomerValidationHandler[m
+[32m+[m[32m          ↓[m
+[32m+[m[32mItemsValidationHandler[m
+[32m+[m[32m          ↓[m
+[32m+[m[32mStockValidationHandler[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mCada handler possui apenas uma responsabilidade. Uma nova validação pode ser adicionada à cadeia sem concentrar todas as regras dentro do `OrderService`.[m
+[32m+[m
+[32m+[m[32m### 3. Singleton[m
+[32m+[m
+[32m+[m[32mOs principais componentes da aplicação são gerenciados pelo Spring Container. Por padrão, beans como `@Service`, `@Component`, `@RestController` e os beans registrados via `@Bean` possuem escopo **singleton** dentro do `ApplicationContext`.[m
+[32m+[m
+[32m+[m[32mNeste projeto isso se aplica, por exemplo, ao `OrderService`, ao `PaymentStrategyResolver` e às implementações de `PaymentStrategy`.[m
+[32m+[m
+[32m+[m[32m## Arquitetura[m
+[32m+[m
+[32m+[m[32m```text[m
+[32m+[m[32mHTTP Request[m
+[32m+[m[32m    │[m
+[32m+[m[32m    ▼[m
+[32m+[m[32mOrderController[m
+[32m+[m[32m    │[m
+[32m+[m[32m    ▼[m
+[32m+[m[32mOrderService[m
+[32m+[m[32m    │[m
+[32m+[m[32m    ├────► Chain of Responsibility[m
+[32m+[m[32m    │       ├─ Cliente[m
+[32m+[m[32m    │       ├─ Itens[m
+[32m+[m[32m    │       └─ Estoque[m
+[32m+[m[32m    │[m
+[32m+[m[32m    ├────► PaymentStrategyResolver[m
+[32m+[m[32m    │                │[m
+[32m+[m[32m    │                ▼[m
+[32m+[m[32m    │          PaymentStrategy[m
+[32m+[m[32m    │          ├─ PIX[m
+[32m+[m[32m    │          ├─ Cartão[m
+[32m+[m[32m    │          └─ Boleto[m
+[32m+[m[32m    │[m
+[32m+[m[32m    ▼[m
+[32m+[m[32mOrderRepository[m
+[32m+[m[32m    │[m
+[32m+[m[32m    ▼[m
+[32m+[m[32mH2 Database[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32m## Tecnologias[m
+[32m+[m
+[32m+[m[32m- Java 21[m
+[32m+[m[32m- Spring Boot 4.1.0[m
+[32m+[m[32m- Spring Web[m
+[32m+[m[32m- Spring Data JPA[m
+[32m+[m[32m- Bean Validation[m
+[32m+[m[32m- H2 Database[m
+[32m+[m[32m- Gradle[m
+[32m+[m[32m- JUnit 5[m
+[32m+[m[32m- Docker[m
+[32m+[m
+[32m+[m[32m## Estrutura principal[m
+[32m+[m
+[32m+[m[32m```text[m
+[32m+[m[32msrc/main/java/com/bacelar/orderflow[m
+[32m+[m[32m├── config[m
+[32m+[m[32m├── controller[m
+[32m+[m[32m├── domain[m
+[32m+[m[32m├── dto[m
+[32m+[m[32m├── exception[m
+[32m+[m[32m├── mapper[m
+[32m+[m[32m├── payment[m
+[32m+[m[32m├── repository[m
+[32m+[m[32m├── service[m
+[32m+[m[32m└── validation[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32m## Executando o projeto[m
+[32m+[m
+[32m+[m[32m### Pré-requisitos[m
+[32m+[m
+[32m+[m[32m- Java 21[m
+[32m+[m[32m- Gradle compatível com Spring Boot 4.1.0[m
+[32m+[m
+[32m+[m[32mExecute:[m
+[32m+[m
+[32m+[m[32m```bash[m
+[32m+[m[32mgradle bootRun[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mA aplicação ficará disponível em:[m
+[32m+[m
+[32m+[m[32m```text[m
+[32m+[m[32mhttp://localhost:8080[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32m### Executando com Docker[m
+[32m+[m
+[32m+[m[32m```bash[m
+[32m+[m[32mdocker build -t orderflow-api .[m
+[32m+[m[32mdocker run --rm -p 8080:8080 orderflow-api[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32m## Endpoints[m
+[32m+[m
+[32m+[m[32m| Método | Endpoint | Descrição |[m
+[32m+[m[32m|---|---|---|[m
+[32m+[m[32m| `POST` | `/api/orders` | Cria e processa um pedido |[m
+[32m+[m[32m| `GET` | `/api/orders` | Lista os pedidos |[m
+[32m+[m[32m| `GET` | `/api/orders/{id}` | Busca um pedido |[m
+[32m+[m[32m| `PATCH` | `/api/orders/{id}/cancel` | Cancela um pedido |[m
+[32m+[m[32m| `GET` | `/api/patterns` | Mostra os padrões utilizados |[m
+[32m+[m
+[32m+[m[32m## Exemplo de criação de pedido[m
+[32m+[m
+[32m+[m[32m```json[m
+[32m+[m[32m{[m
+[32m+[m[32m  "customerName": "Guilherme Bacelar",[m
+[32m+[m[32m  "paymentMethod": "PIX",[m
+[32m+[m[32m  "items": [[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "productName": "Teclado mecânico",[m
+[32m+[m[32m      "quantity": 1,[m
+[32m+[m[32m      "unitPrice": 249.90[m
+[32m+[m[32m    },[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "productName": "Mouse",[m
+[32m+[m[32m      "quantity": 2,[m
+[32m+[m[32m      "unitPrice": 89.90[m
+[32m+[m[32m    }[m
+[32m+[m[32m  ][m
+[32m+[m[32m}[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mFormas de pagamento aceitas:[m
+[32m+[m
+[32m+[m[32m```text[m
+[32m+[m[32mPIX[m
+[32m+[m[32mCREDIT_CARD[m
+[32m+[m[32mBOLETO[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32m## Exemplo de resposta[m
+[32m+[m
+[32m+[m[32m```json[m
+[32m+[m[32m{[m
+[32m+[m[32m  "id": 1,[m
+[32m+[m[32m  "customerName": "Guilherme Bacelar",[m
+[32m+[m[32m  "paymentMethod": "PIX",[m
+[32m+[m[32m  "status": "APPROVED",[m
+[32m+[m[32m  "total": 429.70,[m
+[32m+[m[32m  "paymentMessage": "Pagamento PIX aprovado. QR Code simulado gerado para o pedido.",[m
+[32m+[m[32m  "createdAt": "2026-08-23T19:00:00",[m
+[32m+[m[32m  "items": [[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "id": 1,[m
+[32m+[m[32m      "productName": "Teclado mecânico",[m
+[32m+[m[32m      "quantity": 1,[m
+[32m+[m[32m      "unitPrice": 249.90,[m
+[32m+[m[32m      "subtotal": 249.90[m
+[32m+[m[32m    }[m
+[32m+[m[32m  ][m
+[32m+[m[32m}[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32m## H2 Console[m
+[32m+[m
+[32m+[m[32mCom a aplicação em execução:[m
+[32m+[m
+[32m+[m[32m```text[m
+[32m+[m[32mhttp://localhost:8080/h2-console[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mConfiguração:[m
+[32m+[m
+[32m+[m[32m```text[m
+[32m+[m[32mJDBC URL: jdbc:h2:mem:orderflow[m
+[32m+[m[32mUser: sa[m
+[32m+[m[32mPassword: (vazio)[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32m## Testes[m
+[32m+[m
+[32m+[m[32m```bash[m
+[32m+[m[32mgradle test[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mOs testes cobrem a escolha das estratégias de pagamento e o comportamento da cadeia de validações.[m
+[32m+[m
+[32m+[m[32m## Como evoluir[m
+[32m+[m
+[32m+[m[32mAlgumas extensões possíveis:[m
+[32m+[m
+[32m+[m[32m- trocar H2 por PostgreSQL ou MySQL;[m
+[32m+[m[32m- integrar um gateway de pagamento real;[m
+[32m+[m[32m- adicionar autenticação com Spring Security/JWT;[m
+[32m+[m[32m- implementar estoque persistido;[m
+[32m+[m[32m- documentar a API com OpenAPI/Swagger;[m
+[32m+[m[32m- adicionar novos padrões, como Factory Method, Observer ou Facade.[m
+[32m+[m
+[32m+[m[32m## Objetivo acadêmico[m
+[32m+[m
+[32m+[m[32mEste projeto demonstra como Design Patterns podem ser aplicados em uma API Spring de forma prática, mantendo responsabilidades separadas e permitindo evolução do código com menor acoplamento.[m
